@@ -73,7 +73,8 @@ to read. Every update of the template puts these chapters back as it wrote them,
 included, and lists each in its report; what you had stays in Git. Only the template's update,
 its recovery and the commands its report prints change a file here. To work differently from a
 chapter, record the difference in `.claude/rules/syntek-author/00-project.md`, under
-`## Overrides` or `## Workflow aliases`.
+`## Overrides` or `## Workflow aliases`; a chapter of the project's own goes in
+`how-to/src/project/`.
 
 ## Cross-references
 

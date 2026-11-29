@@ -57,14 +57,14 @@ author's explicit instruction for that change. A change to a standard is confirm
 always. When a rule looks wrong, report it with the reason and a proposed wording, and keep
 working under the rule as written until the author decides.
 
-**The user guide is read-only.** Never edit, write, move or delete a file under `how-to/`, even
-when asked, except through a template's update, its recovery and the commands an update report
-prints for a file there (taking the template's version, `git add`, removing a `.rej` file):
-`.claude/settings.json` denies it, the guide guard (`.claude/hooks/how-to-read-only.sh`)
-refuses it, and every update puts the guide's files back. A departure from a guide, chapter or
-procedure there is recorded in `00-project.md` `## Overrides` (a redirect included) or
-`## Workflow aliases`, and the project's own notes go in a layer's `docs/project/` or
-`workflows/local/` (`how-to/src/TEMPLATE-GUIDE/syntek-author/09-customising.md`).
+**The user guide is read-only.** Never edit, write, move or delete a file under `how-to/` outside
+the project's own `how-to/src/project/` and `how-to/workflows/local/`, even when asked, except
+through a template's update, its recovery and the commands an update report prints for a file
+there (taking the template's version, `git add`, removing a `.rej` file): `.claude/settings.json`
+denies it, the guide guard (`.claude/hooks/how-to-read-only.sh`) refuses it, and every update puts
+the guide's files back. A departure from a guide or chapter is an override in `00-project.md` (a
+redirect included); a same-slug procedure in `how-to/workflows/local/` replaces one of the guide's
+(`how-to/src/TEMPLATE-GUIDE/syntek-author/09-customising.md`).
 
 **Why this rule exists.** The rules are the author's, not the model's. A system that edits its own
 rules to fit the task in hand will, sooner or later, edit away the rule that protected the work.
@@ -89,8 +89,8 @@ version Git still holds is the one nobody thinks to look for.
 **Requirement.** Prose in `src/` artefacts (section files, unit files, planning documents, `.tex`
 bodies) keeps one sentence per line. Apply it only to a paragraph you are already editing; never
 reflow a whole file. Governance and instructional files (`CONTEXT.md`, `CLAUDE.md`, guides,
-workflows, standards, skills) keep their hard wrap, except the template's guide chapters in
-`how-to/src/`, which are written one sentence per line by the template. LaTeX table rows and email
+workflows, standards, skills) keep their hard wrap, except the guide's chapters in `how-to/src/`,
+the project's own included, which are written one sentence per line. LaTeX table rows and email
 header lines are exempt.
 
 **Why this rule exists.** Pandoc and LaTeX both render a single line break as a space, so the
@@ -196,8 +196,8 @@ by hand, because Copier never rewrites a seed.
   skill, its folder pairs) is deleted with it: list those files for the author and have them
   copied out before the update. On any update, a file the project kept at a template path
   comes back with conflict markers whenever the template changed it; keep the project's version
-  (`01-layout-and-routing.md` Section 9), but never under `how-to/`, which the update restores
-  (Section 3).
+  (`01-layout-and-routing.md` Section 9), but never under `how-to/` (its two project folders apart),
+  which the update restores (Section 3).
 
 **Why this rule exists.** A hand edit in a rendered file and a stale answer diverge silently, and
 the next update turns the difference into a conflict. An option turned off without warning takes

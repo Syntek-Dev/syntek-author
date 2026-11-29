@@ -22,8 +22,10 @@
 #      or Git does not hold it), and the owner's text stays in Git;
 #   4. every file under how-to/ that Git does not ignore and no template ships (not in this
 #      release's template/how-to/, nor under a folder named for another template whose answers
-#      file is at the project's root): from v0.6.0 the rules call how-to/ the templates' guide,
-#      and make lint and make flags no longer read how-to/src unless SCOPE names it;
+#      file is at the project's root, nor under the owner's two folders of the guide,
+#      how-to/src/project/ and how-to/workflows/local/, in any letter case, DESIGN.md D62):
+#      from v0.6.0 the rules call how-to/ the templates' guide, and make lint and make flags
+#      no longer read how-to/src unless SCOPE names it;
 #   5. where opencode.json exists, the permissions script's --check, and --write, for the new
 #      deny rule.
 #
@@ -133,13 +135,15 @@ shq() { # $1 = a word → the word, single-quoted where the shell would split or
 
 # SHIPPED: every file of this release's template/how-to/, every variant's chapters included.
 # SHARED: the ones no template owns (the container pairs and the shared chapters); OWN: the
-# ones under this template's syntek-author/ folders.
+# ones under this template's syntek-author/ folders. The pairs of the owner's two folders
+# (D62) are in neither: once written they are the owner's, and the update never restores them.
 declare -A SHIPPED=()
 declare -a SHARED=() OWN=()
 if [[ -d "$SRC_DIR/template/$GUIDE" ]]; then
   while IFS= read -r p; do
     SHIPPED["$p"]=1
     case "$p" in
+      "$GUIDE"/src/project/* | "$GUIDE"/workflows/local/*) ;;
       */syntek-author/*) OWN+=("$p") ;;
       *) SHARED+=("$p") ;;
     esac
@@ -155,6 +159,16 @@ for f in .copier-answers.*.yml; do
   [[ -n "$name" ]] || continue
   SIBS+=("$GUIDE/docs/$name/" "$GUIDE/src/TEMPLATE-GUIDE/$name/" "$GUIDE/workflows/$name/")
 done
+# LOCAL: the owner's two folders inside the guide (D62), judged in any letter case. A file
+# there is the owner's own, never a stray, whatever the release this script runs from ships.
+LOCAL=("$GUIDE/src/project/" "$GUIDE/workflows/local/")
+local_path() { # $1 = path → true where it lies under one of the owner's folders of the guide
+  local l lower="${1,,}"
+  for l in "${LOCAL[@]}"; do
+    [[ "$lower" == "$l"* ]] && return 0
+  done
+  return 1
+}
 sibling_path() { # $1 = path → true where it lies under another template's how-to folder
   local s
   for s in "${SIBS[@]}"; do
@@ -230,6 +244,7 @@ if $IN_GIT; then
     # A .rej beside a guide file is this update's own: the report that follows prints its rm.
     [[ "$p" == *.rej && -n "${SHIPPED[${p%.rej}]:-}" ]] && continue
     sibling_path "$p" && continue
+    local_path "$p" && continue
     STRAY+=("$p")
   done < <(git ls-files -co --exclude-standard -- "$GUIDE/" 2>/dev/null | LC_ALL=C sort -u)
 fi
@@ -257,7 +272,8 @@ printf '  The guide is read-only: Claude Code is denied edits there, a hook refu
 printf '  update puts the template'\''s text back on any file of it that differs and lists each in its\n'
 printf '  report (what you had stays in Git). To work differently from it, record the departure in\n'
 printf '  .claude/rules/syntek-author/00-project.md (## Overrides, or ## Workflow aliases for a\n'
-printf '  procedure).\n'
+printf '  procedure). Two folders of it are yours, never restored: how-to/src/project/ for your\n'
+printf '  own chapters and how-to/workflows/local/ for your own procedures.\n'
 
 if [[ -n "$LINK" ]]; then
   printf '\n  how-to is a link to %s: this update wrote the guide'\''s files through it, and the update report restores no file beyond it. Make how-to a real folder, with the author, and update again.\n' "$LINK"
@@ -304,7 +320,9 @@ if [[ ${#STRAY[@]} -gt 0 ]]; then
   printf '  read-only guide: no session may edit them, and make lint and make flags no longer read\n'
   printf '  how-to/src unless SCOPE names it. Nothing moves them; move each yourself, with git mv (or\n'
   printf '  mv, for a file Git does not track), to where your own work lives: a guide to a layer'\''s\n'
-  printf '  docs/project/, a procedure to its workflows/local/, a note to research/src/notes/.\n'
+  printf '  docs/project/, a procedure to its workflows/local/, a note to research/src/notes/; or a\n'
+  printf '  chapter to how-to/src/project/ and a procedure to how-to/workflows/local/, the two\n'
+  printf '  folders of the guide that are yours.\n'
   list "${STRAY[@]}"
 fi
 

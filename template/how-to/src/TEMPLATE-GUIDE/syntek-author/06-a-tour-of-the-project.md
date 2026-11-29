@@ -13,7 +13,7 @@ The top-level folders of the project are its layers, and each kind of layer has 
 - `research/` holds your sources, the evidence you have checked and your research notes.
 - The content layer holds the prose itself, one folder for each unit, and `.claude/rules/syntek-author/01-layout-and-routing.md` Section 4 names it for this project.
 - Your variant and options may add more production layers, such as the printed book's typesetting, a book proposal, or a novel's story bible.
-- **Supporting layers** are consulted rather than worked in: `standards/` holds the rules the prose answers to, such as style, method and checking, and `tooling/` holds the build.
+- **Supporting layers** are consulted rather than worked in: `standards/` holds the rules the prose answers to, such as style, method and checking, and `tooling/` holds the build, with `tooling/local/` for scripts of your own.
 - **Working folders** sit outside every build: `handoffs/` for notes between sessions, `learning/` for practice, and `assets/` for images and other binary files.
 - **`.claude/`** is Claude Code's folder: the project brief, the rules, the memory, the settings, the hooks and the skills.
 - **`build/`** appears the first time you build anything, holds every proof, and is never edited by hand.
@@ -79,13 +79,15 @@ A project can keep them outside the repository instead, under a folder on each m
 
 ## The guide itself
 
-`how-to/` is the user guide, and it is read-only.
+`how-to/` is the user guide, and it is read-only, but for two folders of your own.
 This template's chapters, guides and procedures sit in folders named `syntek-author` under `how-to/src/TEMPLATE-GUIDE/`, `how-to/docs/` and `how-to/workflows/`.
 The shared chapters sit beside them, and a companion template's files sit in folders named for that template.
-Read it, and never edit it: Claude Code is denied edits under `how-to/`, a hook refuses them, and every update puts the guide's text back.
+Read it, and never edit the template's files there: Claude Code is denied edits to them, a hook refuses them, and every update puts the guide's text back.
 Only a template's update, its recovery and the commands an update's report prints change a file there.
-To work differently from the guide, record it in `.claude/rules/syntek-author/00-project.md`, under `## Overrides` or `## Workflow aliases`.
-Keep your own notes and procedures in a layer's `docs/project/` or `workflows/local/`, never in `how-to/`.
+Your own chapters go in `how-to/src/project/`, and no update touches them.
+Your own procedures about the template go in `how-to/workflows/local/`, where one with the same name after the number as one of the template's replaces it, whatever its number.
+To work differently from a chapter or guide, record it in `.claude/rules/syntek-author/00-project.md`, under `## Overrides`.
+Keep your own guides and procedures for a layer in its `docs/project/` or `workflows/local/`.
 
 ## Where the rules live
 

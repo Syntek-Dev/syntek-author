@@ -483,6 +483,11 @@ _exclude:
   # any how-to file that differs, never over another template's version of a shared one.
   # FILE-level lines, never a folder: every how-to folder also holds this template's own files
   # under its syntek-author/ folder, which stay template-owned. Never removed once released.
+  # D62 appends the pairs of the project's own folders, how-to/src/project/ and
+  # how-to/workflows/local/: copy-only, family-shared and refreshed like the rest (added where
+  # missing, replaced only where unchanged), but the restore never reads, writes or lists a path
+  # under either folder, their pairs included, since everything there is the owner's. FILE-level
+  # lines here too: a folder line would also exclude the owner's own files there.
   - "<: if _copier_operation == 'update' :>/how-to/CONTEXT.md<: endif :>"
   - "<: if _copier_operation == 'update' :>/how-to/CLAUDE.md<: endif :>"
   - "<: if _copier_operation == 'update' :>/how-to/docs/CONTEXT.md<: endif :>"
@@ -496,6 +501,20 @@ _exclude:
   - "<: if _copier_operation == 'update' :>/how-to/src/TEMPLATE-GUIDE/updating-and-recovery.md<: endif :>"
   - "<: if _copier_operation == 'update' :>/how-to/workflows/CONTEXT.md<: endif :>"
   - "<: if _copier_operation == 'update' :>/how-to/workflows/CLAUDE.md<: endif :>"
+  - "<: if _copier_operation == 'update' :>/how-to/src/project/CONTEXT.md<: endif :>"
+  - "<: if _copier_operation == 'update' :>/how-to/src/project/CLAUDE.md<: endif :>"
+  - "<: if _copier_operation == 'update' :>/how-to/workflows/local/CONTEXT.md<: endif :>"
+  - "<: if _copier_operation == 'update' :>/how-to/workflows/local/CLAUDE.md<: endif :>"
+  #
+  # ── The project's own tooling (DESIGN.md D62, Section 3.6): copy-only, then refreshed ──
+  #
+  # tooling/local/ is author-owned and pair-only. Its pair is copy-only, file by file, and
+  # listed in this template's migrations/family-refresh.json "refresh", so an existing project
+  # receives it once and an edited one is never overwritten; it is not family-shared (no
+  # companion ships tooling/), so family-shared.json never lists it. No folder line: the
+  # owner's own scripts there must never be excluded or deleted. Never removed once released.
+  - "<: if _copier_operation == 'update' :>/tooling/local/CONTEXT.md<: endif :>"
+  - "<: if _copier_operation == 'update' :>/tooling/local/CLAUDE.md<: endif :>"
   #
   # ── Seed-once examples (DESIGN.md Section 3.2): copy only, and they stay deleted ──
   #
@@ -721,6 +740,13 @@ _skip_if_exists:
   - /how-to/src/TEMPLATE-GUIDE/updating-and-recovery.md
   - /how-to/workflows/CONTEXT.md
   - /how-to/workflows/CLAUDE.md
+  - /how-to/src/project/CONTEXT.md
+  - /how-to/src/project/CLAUDE.md
+  - /how-to/workflows/local/CONTEXT.md
+  - /how-to/workflows/local/CLAUDE.md
+  # ── The project's own tooling (DESIGN.md D62): also excluded on update above ──
+  - /tooling/local/CONTEXT.md
+  - /tooling/local/CLAUDE.md
   # ── The style trio and the provenance table ──
   - /standards/style/style-sheet.md
   - /standards/style/voice-notes.md
@@ -1878,6 +1904,11 @@ _message_before_update: |
   From v0.6.0 the template writes its user guide under how-to/ and keeps it read-only: every
   update puts the guide's own files back as the template wrote them, your edits to them
   included (Git keeps your version), and never touches a file there that no template ships.
+  From v0.13.0 how-to/src/project/ and how-to/workflows/local/ are yours: your own guide
+  chapters and procedures go there, and no update ever puts back, overwrites or lists a file
+  under either, their CONTEXT.md and CLAUDE.md included. The same update replaces the deny
+  Edit(/how-to/**) in .claude/settings.json with six narrower ones, but only where you have not
+  changed it and no allow of yours names how-to; its report says what it did.
   Commit or move any untracked file under how-to/ before you update. If how-to in this project
   is a file or a link rather than a folder, rename it before you update: the update stops on a
   file (FileExistsError or NotADirectoryError) or a link outside the project

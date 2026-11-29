@@ -8,7 +8,7 @@ This chapter names the kinds, then says what a copy and an update each do; the g
 
 **Template files** belong to the template, and every update brings the template's changes to them.
 
-- They are the rules in `.claude/rules/syntek-author/` (all but `00-project.md`), the skills and their mode files, the reference guides, the numbered workflows, the standards, `tooling/` and the `Makefile`.
+- They are the rules in `.claude/rules/syntek-author/` (all but `00-project.md`), the skills and their mode files, the reference guides, the numbered workflows, the standards, `tooling/` (but `tooling/local/`) and the `Makefile`.
 - They also include most folders' `CONTEXT.md` and `CLAUDE.md`, the bridge `.claude/syntek-author-agents.md` and the data-root tool `.claude/syntek-author-dataroot.py`.
 - An update merges the template's changes with any edits of yours.
 - Where you and the template changed the same lines, the update leaves both versions in the file, as a conflict for you to resolve.
@@ -23,6 +23,7 @@ This chapter names the kinds, then says what a copy and an update each do; the g
 - If you delete one, the next update puts back a fresh, empty copy, because the skills read it by its path.
 - An update does add to two seeds, once each and never again.
 - It adds the hook entries and permission rules the template lists to `.claude/settings.json`, and the two MCP servers to `.mcp.json`.
+- Once, it also replaces the guide's old deny in `.claude/settings.json`, `Edit(/how-to/**)`, with six narrower ones that leave your two folders in the guide open, unless an allow rule of yours opens `how-to/`.
 - It also adds each top-level setting the template lists, such as `"outputStyle": "Concise"`, where your `.claude/settings.json` has no such key, and keeps a value you set yourself.
 - The cost of a seed is that it never receives the template's later improvements.
 - A release that must change one ships a migration, a small script that edits your copy only where exactly one change is right, and lists the rest for you.
@@ -35,7 +36,7 @@ This chapter names the kinds, then says what a copy and an update each do; the g
 **Your folders** are folders the template only signposts.
 
 - The template ships each one's `CONTEXT.md` and `CLAUDE.md`, and nothing else.
-- They include each layer's `docs/project/` and `workflows/local/`, the unit briefs in `planning/src/units/`, `handoffs/`, `learning/` and `assets/`, and most folders where your sources, evidence and notes go.
+- They include each layer's `docs/project/` and `workflows/local/`, the guide's `how-to/src/project/` and `how-to/workflows/local/`, `tooling/local/`, the unit briefs in `planning/src/units/`, `handoffs/`, `learning/` and `assets/`, and most folders where your sources, evidence and notes go.
 - Nothing you put in one is ever touched.
 - The manifests the data-root tool writes, `external.toml` in each filing folder, are yours too.
 
@@ -47,12 +48,13 @@ This chapter names the kinds, then says what a copy and an update each do; the g
 - They include the working-practice skills such as `handoff` and `grill-me`, the hooks in `.claude/hooks/`, the `handoffs/` pair and the guide's shared files.
 - Outside the guide, an update replaces a shared file you have not changed, and adds one that is new in that release.
 - It keeps a shared file you have edited, and names it in its report.
+- The pairs of `how-to/src/project/` and `how-to/workflows/local/` are shared files, and the pair of `tooling/local/` is copy-only: an update brings a missing one once, and refreshes it only while you have not changed it.
 
 **The guide**, `how-to/`, is read-only, and every update puts it back.
 
 - Every update puts the template's text back on any file of the guide that differs, your edits and deletions included, and lists each one in its report.
 - What you had stays in Git, and the report gives the command that shows it.
-- It never touches a file there that no template ships.
+- It never touches a file there that no template ships, or anything in `how-to/src/project/` or `how-to/workflows/local/`, which are yours.
 - Read it, and never edit it: only a template's update, its recovery and the commands an update's report prints change a file there.
 
 Your prose is never a template file, whichever folder it sits in.
@@ -89,9 +91,10 @@ The report lists each file the template changed that the update did not simply d
 
 - Your prose, wherever it is.
 - Anything you put in a folder the template only signposts.
-- A seed that exists, apart from the settings entries and servers it adds once each.
+- A seed that exists, apart from the settings entries and servers it adds once each, and the guide's old deny it replaces once.
 - A copy-only file, apart from the servers it adds once.
-- A file that belongs to no template, your own files under `how-to/` included, though no session may edit them there.
+- Your chapters in `how-to/src/project/` and your procedures in `how-to/workflows/local/`.
+- Any other file that belongs to no template, your own files elsewhere under `how-to/` included, though no session may edit them there.
 - A file Git ignores, which an update never reads.
 
 The one exception that deletes your work is turning an option off, which `how-to/src/TEMPLATE-GUIDE/syntek-author/04-the-answers.md` explains.

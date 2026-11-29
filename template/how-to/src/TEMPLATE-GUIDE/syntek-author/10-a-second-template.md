@@ -80,6 +80,8 @@ In a fresh clone, a shared guide file may be left as it is until each template h
 That is because the records an update keeps travel only with `git push --mirror`, never with an ordinary push or clone.
 A shared file you deleted comes back when another template is applied later, because a first copy writes every shared file that is missing.
 The guide is read-only in every template's folders alike: read it, and never edit it.
+Its two folders of your own, `how-to/src/project/` and `how-to/workflows/local/`, belong to the project, not to either template, and neither template's update touches them.
+A procedure in `how-to/workflows/local/` replaces each template's procedure with the same name after the number, so its `CONTEXT.md` names, by full folder path, the procedure it replaces.
 Only a template's update, its recovery and the commands its report prints change a file there.
 To work differently from this template's guide, record the difference in `.claude/rules/syntek-author/00-project.md`, as `how-to/src/TEMPLATE-GUIDE/syntek-author/09-customising.md` explains.
 

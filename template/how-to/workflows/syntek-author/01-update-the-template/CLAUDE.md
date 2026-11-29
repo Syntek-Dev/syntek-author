@@ -29,10 +29,11 @@ the author, and commit it whole.
 ## Guardrails
 
 - **Never commit what a stopped update left.** Any error before the report means procedure 02.
-- **Never edit under `how-to/`.** The update puts the guide back; a conflict or a `.rej` file
-  there is settled only with the commands the report prints
+- **Never edit under `how-to/`**, but for its two project folders. The update puts the guide back;
+  a conflict or a `.rej` file there is settled only with the commands the report prints
   (`.claude/rules/syntek-author/06-global-rules.md` Section 3). A departure goes in
-  `.claude/rules/syntek-author/00-project.md` `## Overrides` or `## Workflow aliases`.
+  `.claude/rules/syntek-author/00-project.md` `## Overrides` or `## Workflow aliases`, or in a
+  same-slug procedure in `how-to/workflows/local/`.
 - **Never edit `.copier-answers.syntek-author.yml` by hand.** An answer changes only through the
   update (`.claude/rules/syntek-author/06-global-rules.md` Section 11).
 - **The author decides** every answer, every conflict, every `take` and every file put back; a

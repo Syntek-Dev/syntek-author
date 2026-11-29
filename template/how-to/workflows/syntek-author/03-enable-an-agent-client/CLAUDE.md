@@ -36,7 +36,8 @@ given it, without touching a file the author already has.
   difference between the two projects alone.
 - **`.agents` is settled by hand**, with the author: a real `skills` folder, or a link anywhere
   but `../.claude/skills`, stays as it is; an `.agents` link outside the project stays a link.
-- **Never edit `.copier-answers.syntek-author.yml` by hand**, and never edit under `how-to/`.
+- **Never edit `.copier-answers.syntek-author.yml` by hand**, and never edit under `how-to/`
+  outside its two project folders.
 
 ## Output & naming
 

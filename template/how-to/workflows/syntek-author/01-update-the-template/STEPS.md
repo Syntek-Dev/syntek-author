@@ -160,7 +160,8 @@ starting `-` are the template's and those starting `+` the author's.
 - **`RESTORED`:** a file of the user guide was put back to the template's text. What the author
   had is in Git, and the entry's `yours` command prints it. Where they want to keep working
   their way, record it in `.claude/rules/syntek-author/00-project.md` `## Overrides` or
-  `## Workflow aliases`, never in `how-to/`.
+  `## Workflow aliases`, or as a procedure or chapter of the project's own in
+  `how-to/workflows/local/` or `how-to/src/project/`, never in the template's files.
 - **`LEFT AS IT IS`:** a file of the user guide kept its text; act on its reason with the
   author. A copy Git does not hold: commit it or move it out, and the next update puts the
   template's text back. A link, a path beyond one, or not a plain file: make `how-to` a real
@@ -171,7 +172,8 @@ starting `-` are the template's and those starting `+` the author's.
 - **`NOT RESTORED`**, **`NOT ADDED`** and **`NOT COMPARED`:** read each entry to the author, and
   act only on their word.
 
-Note, too, any settings entries and MCP servers the update says it added. Where no report
+Note, too, any settings entries and MCP servers the update says it added, and a line saying it
+replaced the guide's deny `Edit(/how-to/**)` with six narrower ones, or left it. Where no report
 appeared at all, look for conflict markers and `.rej` files by hand, with `git status`.
 _Substantive._
 
@@ -201,9 +203,9 @@ Where an answer changed, edit by hand, with the author, the seeds that quote it 
 
 > **Skill:** none · **Guide:** `how-to/docs/syntek-author/updating-the-template.md`
 
-Where the update added deny or ask rules to `.claude/settings.json`, the other coding agents do
-not see them until the permissions script copies them into their own files. This command shows
-the plan and any rule a client file lacks, and changes nothing:
+Where the update added deny or ask rules to `.claude/settings.json`, or replaced the guide's deny,
+the other coding agents do not see them until the permissions script copies them into their own
+files. This command shows the plan and any rule a client file lacks, and changes nothing:
 
 ```bash
 python3 .claude/syntek-author-permissions.py --check

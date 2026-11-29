@@ -68,7 +68,7 @@ Why it matters here: it is the safe way to depart from a template file, because 
 Why it matters here: the project denies edits to built files and to the user guide, and asks you before its riskier web and code tools.
 
 **Procedure.** A procedure, also called a workflow, is a numbered folder of ordered steps for one job, with a checklist to tick as it runs.
-Why it matters here: `run-workflow` finds the right one for a request, and a workflow alias in your settings can replace one with your own.
+Why it matters here: `run-workflow` finds the right one for a request, and a workflow alias in your settings, or a procedure of yours with the same name after its number, can replace one with your own.
 
 **Rules.** The rules are the instructions every session must follow, kept in `.claude/rules/syntek-author/` with your settings file first.
 Why it matters here: where a chapter of this guide and a rule differ, the rule wins.
@@ -158,7 +158,7 @@ Why it matters here: every update merges the template's changes with your edits,
 **Migration.** A migration is a small script a release runs once, during the update that reaches it, to move your files where its changes need them or to report what you should do.
 Why it matters here: a migration prints its own lines above the update report, and names each change it leaves for you to make by hand.
 
-**Read-only guide.** The read-only guide is this user guide, in `how-to/`, which you read and never edit.
+**Read-only guide.** The read-only guide is this user guide, in `how-to/`, which you read and never edit, but for its two folders of your own.
 Why it matters here: only an update, its recovery and the commands its report prints change it, so record a different way of working in your settings instead.
 
 **Rejected hunk.** A hunk is one block of changed lines, and a rejected hunk is one of your changes that an update could not fit into the template's new version of a file.

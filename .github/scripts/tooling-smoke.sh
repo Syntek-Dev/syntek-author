@@ -282,6 +282,20 @@
 #                         command, read from .claude/settings.json and run with bash -c, refuses
 #                         the Edit of how-to/CONTEXT.md in the copy, and exits 0 with the script
 #                         removed and outside a git work tree.
+#                         The project's own two folders (D62): it exits 0 for a Write, an Edit,
+#                         a MultiEdit by absolute path and a NotebookEdit in how-to/src/project/
+#                         or how-to/workflows/local/, for ./planning/../how-to/src/project/a.md,
+#                         for how-to/src/PROJECT/a.md (folders compared in any letter case), for
+#                         tooling/local/x.py, through a link chapters-link -> how-to/src/project,
+#                         where how-to/src/project is itself a link out of how-to, and for the
+#                         seed's hook command; it exits 2 for how-to/src/projects/,
+#                         how-to/src/project.md, how-to/workflows/local-x/,
+#                         how-to/workflows/syntek-author/local/, how-to/docs/project/,
+#                         how-to/src/TEMPLATE-GUIDE/project/, a '..' out of either folder, a link
+#                         inside either back into the guide (a name holding a lone surrogate
+#                         included, as through a project-root link to how-to/docs), and either
+#                         folder that is itself a link into the guide; on the casefold disk, How-To/Src/Project/a.md
+#                         exits 0 and How-To/Src/Template-Guide/a.md exits 2.
 #
 #                    An older Python (the maintainer's decision of 23/10/2026; DESIGN.md D49–D52).
 #                    The project's tools need Python X.Y or later, X.Y being _common.sh's
@@ -414,7 +428,8 @@
 #            told to fail one at a time, proves it clean, then fails each target in turn and
 #            asserts exactly one finding each. For checks 70–72 the fixture carries a chapter
 #            of the user guide and the real guide guard from template/; its Makefile reads
-#            how-to/src only under a SCOPE unless told otherwise. For checks 39–69 the fixture carries the real
+#            how-to/src only under a SCOPE unless told otherwise. Check 72's three probes make
+#            the guard never refuse, empty its LOCAL folders, and add TEMPLATE-GUIDE to them. For checks 39–69 the fixture carries the real
 #            resolver from template/ behind a stand-in of the same name, which runs it unchanged
 #            unless SMOKE_DR switches on one misbehaviour; the stand-in Makefile's data-root
 #            targets take switches of their own. Those probes need python3 at SA_PYTHON_MIN or
@@ -647,8 +662,9 @@ smoke_howto() { # $1 = a COPY of a render
 # with a payload written by hand. HG[result] is 0, or the cases that went wrong; HG[case7] says
 # why the letter-case case could not run.
 declare -A HG=()
-hg_payload() { # $1 = tool, $2 = field, $3 = target, $4 = cwd → the PreToolUse JSON
-  python3 -I -c 'import json, sys; print(json.dumps({"hook_event_name": "PreToolUse", "tool_name": sys.argv[1], "tool_input": {sys.argv[2]: sys.argv[3]}, "cwd": sys.argv[4]}))' "$@"
+hg_payload() { # $1 = tool, $2 = field, $3 = target, $4 = cwd → the PreToolUse JSON; a literal
+  # \ud800 in the target becomes a lone surrogate, which the JSON carries as that escape.
+  python3 -I -c 'import json, sys; print(json.dumps({"hook_event_name": "PreToolUse", "tool_name": sys.argv[1], "tool_input": {sys.argv[2]: sys.argv[3].replace("\\ud800", "\ud800")}, "cwd": sys.argv[4]}))' "$@"
 }
 hg_run() { # $1 = folder to run in, $2 = stdin, then the command → its exit status on stdout
   local dir="$1" input="$2" s=0; shift 2
@@ -676,9 +692,34 @@ smoke_howto_guard() { # $1 = a COPY of a render
   ln -s how-to "$d/docs-link"
   hg_want 2 "a Write through the link docs-link -> how-to" "$d" "$(hg_payload Write file_path docs-link/a.md "$d")" bash "$g"
   rm -f -- "$d/docs-link"
+  # The project's own two folders (D62): refused beside them, in another part of the guide, and
+  # where a '..' or a link leads from either back into the guide.
+  mkdir -p "$d/how-to/src/project" "$d/how-to/workflows/local"
+  for t in how-to/src/TEMPLATE-GUIDE/project/a.md how-to/src/projects/a.md how-to/src/project.md \
+           how-to/workflows/local-x/a.md how-to/workflows/syntek-author/local/a.md how-to/docs/project/a.md \
+           how-to/src/project/../TEMPLATE-GUIDE/x.md how-to/workflows/local/../syntek-author/x.md; do
+    hg_want 2 "a Write of $t" "$d" "$(hg_payload Write file_path "$t" "$d")" bash "$g"
+  done
+  ln -s ../TEMPLATE-GUIDE "$d/how-to/src/project/smoke-esc"; ln -s ../syntek-author "$d/how-to/workflows/local/smoke-esc"
+  hg_want 2 "a Write through the link how-to/src/project/smoke-esc -> ../TEMPLATE-GUIDE" "$d" "$(hg_payload Write file_path how-to/src/project/smoke-esc/a.md "$d")" bash "$g"
+  hg_want 2 "a Write through the link how-to/workflows/local/smoke-esc -> ../syntek-author" "$d" "$(hg_payload Write file_path how-to/workflows/local/smoke-esc/a.md "$d")" bash "$g"
+  # A lone surrogate in the name (Node writes it as U+FFFD) is judged, never an error let through.
+  hg_want 2 "a Write of how-to/src/project/smoke-esc/\\ud800.md through the link -> ../TEMPLATE-GUIDE" "$d" "$(hg_payload Write file_path 'how-to/src/project/smoke-esc/\ud800.md' "$d")" bash "$g"
+  ln -s how-to/docs "$d/smoke-notes"
+  hg_want 2 "a Write of smoke-notes/\\ud800.md through the link smoke-notes -> how-to/docs" "$d" "$(hg_payload Write file_path 'smoke-notes/\ud800.md' "$d")" bash "$g"
+  rm -f -- "$d/how-to/src/project/smoke-esc" "$d/how-to/workflows/local/smoke-esc" "$d/smoke-notes"
+  # A scratch project whose own folders are links: into the guide (refused), out of how-to (let through).
+  mkdir -p "$scratch/own/.claude/hooks" "$scratch/own/how-to/src/TEMPLATE-GUIDE" "$scratch/own/how-to/workflows/syntek-author" "$scratch/own/mine"
+  cp -- "$d/$g" "$scratch/own/$g"
+  ln -s TEMPLATE-GUIDE "$scratch/own/how-to/src/project"; ln -s ../src/TEMPLATE-GUIDE "$scratch/own/how-to/workflows/local"
+  hg_want 2 "a Write of how-to/src/project/a.md where how-to/src/project links to TEMPLATE-GUIDE" "$scratch/own" "$(hg_payload Write file_path how-to/src/project/a.md "$scratch/own")" bash "$g"
+  hg_want 2 "a Write of how-to/workflows/local/a.md where how-to/workflows/local links into the guide" "$scratch/own" "$(hg_payload Write file_path how-to/workflows/local/a.md "$scratch/own")" bash "$g"
+  rm -f -- "$scratch/own/how-to/src/project"; ln -s ../../mine "$scratch/own/how-to/src/project"
   # Case 7: another letter case, on a disk that ignores it: this one, or a casefold tmpfs.
   if [[ -d "$d/How-To" ]]; then
     hg_want 2 "a Write of How-To/a.md on a disk that ignores case" "$d" "$(hg_payload Write file_path How-To/a.md "$d")" bash "$g"
+    hg_want 0 "a Write of How-To/Src/Project/a.md on a disk that ignores case" "$d" "$(hg_payload Write file_path How-To/Src/Project/a.md "$d")" bash "$g"
+    hg_want 2 "a Write of How-To/Src/Template-Guide/a.md on a disk that ignores case" "$d" "$(hg_payload Write file_path How-To/Src/Template-Guide/a.md "$d")" bash "$g"
   elif command -v unshare >/dev/null 2>&1 && command -v chattr >/dev/null 2>&1; then
     # The casefold project is built inside the namespace and the guard run there. "$3" is
     # written only once that project stands, so a namespace the runner refuses (unshare itself
@@ -690,20 +731,38 @@ smoke_howto_guard() { # $1 = a COPY of a render
     unshare -rm bash -c '
       mount -t tmpfs -o casefold tmpfs "$1" && mkdir "$1/d" && chattr +F "$1/d" || exit 99
       p="$1/d/p"
-      mkdir -p "$p/.claude/hooks" "$p/how-to" && cp -- "$2" "$p/.claude/hooks/" && cd "$p" || exit 99
+      mkdir -p "$p/.claude/hooks" "$p/how-to/src/project" "$p/how-to/src/TEMPLATE-GUIDE" && cp -- "$2" "$p/.claude/hooks/" && cd "$p" || exit 99
       : > "$3" || exit 99
-      python3 -I -c '"'"'import json, sys; print(json.dumps({"tool_name": "Write", "tool_input": {"file_path": "How-To/a.md"}, "cwd": sys.argv[1]}))'"'"' "$p" \
-        | bash .claude/hooks/how-to-read-only.sh' smoke-casefold "$scratch/cf" "$d/$g" "$scratch/cf.ready" >/dev/null 2>"$scratch/cf.err" || s=$?
+      for t in How-To/a.md How-To/Src/Project/a.md How-To/Src/Template-Guide/a.md; do
+        r=0
+        python3 -I -c '"'"'import json, sys; print(json.dumps({"tool_name": "Write", "tool_input": {"file_path": sys.argv[2]}, "cwd": sys.argv[1]}))'"'"' "$p" "$t" \
+          | bash .claude/hooks/how-to-read-only.sh || r=$?
+        printf "%s %s\n" "$t" "$r" >> "$3"
+      done' smoke-casefold "$scratch/cf" "$d/$g" "$scratch/cf.ready" >/dev/null 2>"$scratch/cf.err" || s=$?
     if [[ ! -e "$scratch/cf.ready" ]]; then
       why="$(grep -m1 -v '^[[:space:]]*$' "$scratch/cf.err" 2>/dev/null || true)"
       HG[case7]="skip: no casefold tmpfs here (Linux 6.13 or later, in an unprivileged mount namespace; exit $s${why:+: ${why:0:120}})"
-    elif [[ "$s" != 2 ]]; then
-      bad+=("a Write of How-To/a.md on a casefold disk exited $s, not 2")
+    else
+      for want in "How-To/a.md 2" "How-To/Src/Project/a.md 0" "How-To/Src/Template-Guide/a.md 2"; do
+        got="$(grep -m1 -F "${want% *} " "$scratch/cf.ready" 2>/dev/null || true)"
+        [[ "$got" == "$want" ]] || bad+=("a Write of ${want% *} on a casefold disk exited ${got##* }, not ${want##* }")
+      done
     fi
   else
     HG[case7]="skip: the disk is case-sensitive, and no unshare or chattr to make one that is not"
   fi
-  # Let through (exit 0).
+  # Let through (exit 0): the project's own two folders first (D62), then the rest.
+  hg_want 0 "a Write of how-to/src/project/a.md" "$d" "$(hg_payload Write file_path how-to/src/project/a.md "$d")" bash "$g"
+  hg_want 0 "an Edit of how-to/src/project/CONTEXT.md" "$d" "$(hg_payload Edit file_path how-to/src/project/CONTEXT.md "$d")" bash "$g"
+  hg_want 0 "a MultiEdit of an absolute path into how-to/workflows/local/" "$d" "$(hg_payload MultiEdit file_path "$d/how-to/workflows/local/01-x/STEPS.md" "$d")" bash "$g"
+  hg_want 0 "a NotebookEdit of how-to/src/project/x.ipynb" "$d" "$(hg_payload NotebookEdit notebook_path how-to/src/project/x.ipynb "$d")" bash "$g"
+  hg_want 0 "a Write of ./planning/../how-to/src/project/a.md" "$d" "$(hg_payload Write file_path ./planning/../how-to/src/project/a.md "$d")" bash "$g"
+  hg_want 0 "a Write of how-to/src/PROJECT/a.md (the folder named in another letter case)" "$d" "$(hg_payload Write file_path how-to/src/PROJECT/a.md "$d")" bash "$g"
+  hg_want 0 "a Write of tooling/local/x.py" "$d" "$(hg_payload Write file_path tooling/local/x.py "$d")" bash "$g"
+  ln -s how-to/src/project "$d/chapters-link"
+  hg_want 0 "a Write through the link chapters-link -> how-to/src/project" "$d" "$(hg_payload Write file_path chapters-link/a.md "$d")" bash "$g"
+  rm -f -- "$d/chapters-link"
+  hg_want 0 "a Write of how-to/src/project/a.md where how-to/src/project links out of how-to" "$scratch/own" "$(hg_payload Write file_path how-to/src/project/a.md "$scratch/own")" bash "$g"
   hg_want 0 "an Edit of planning/src/outline.md" "$d" "$(hg_payload Edit file_path planning/src/outline.md "$d")" bash "$g"
   hg_want 0 "a Read of how-to/CONTEXT.md" "$d" "$(hg_payload Read file_path how-to/CONTEXT.md "$d")" bash "$g"
   hg_want 0 "the payload {}" "$d" '{}' bash "$g"
@@ -725,6 +784,7 @@ for e in (data.get("hooks") or {}).get("PreToolUse") or []:
     bad+=(".claude/settings.json has no PreToolUse entry running $g")
   else
     hg_want 2 "the seed's hook command, for an Edit of how-to/CONTEXT.md" "$d" "$(hg_payload Edit file_path how-to/CONTEXT.md "$d")" bash -c "$cmd"
+    hg_want 0 "the seed's hook command, for a Write of how-to/src/project/a.md" "$d" "$(hg_payload Write file_path how-to/src/project/a.md "$d")" bash -c "$cmd"
     mkdir -p "$scratch/noscript/.claude/hooks" "$scratch/outside"
     git -C "$scratch/noscript" init -q
     hg_want 0 "the seed's hook command with the script absent" "$scratch/noscript" "$(hg_payload Edit file_path how-to/CONTEXT.md "$scratch/noscript")" bash -c "$cmd"
@@ -3683,6 +3743,10 @@ self_test() {
   probe "check 71 fires when make lint reads how-to/src without a SCOPE (WORK_DIRS restored to every */src)" "check 71 — [fixture] a line holding two sentences planted in $HOWTO_CHAPTER: make lint without a SCOPE reported it"
   MAKE_EXTRA=(); FX_PREP=ht_prep_guard; fresh; FX_PREP=""
   probe "check 72 fires when the guide guard never refuses (return 2 made return 0)" "check 72 — [fixture] the guide guard (.claude/hooks/how-to-read-only.sh) failed: an Edit of how-to/CONTEXT.md exited 0, not 2"
+  FX_PREP=ht_prep_guard_local; fresh; FX_PREP=""
+  probe "check 72 fires when the guide guard refuses the project's own folders (LOCAL emptied)" "a Write of how-to/src/project/a.md exited 2, not 0"
+  FX_PREP=ht_prep_guard_wide; fresh; FX_PREP=""
+  probe "check 72 fires when the guide guard lets through another part of the guide (LOCAL gains TEMPLATE-GUIDE)" "check 72 — [fixture] the guide guard (.claude/hooks/how-to-read-only.sh) failed: a Write of how-to/src/TEMPLATE-GUIDE/project/a.md exited 0, not 2"
   # A business render: the example section is 'converted' by a stub, so no Pandoc is needed.
   TOLATEX=(sed '1,/^---$/d'); FX_STORE=repo; fresh_business() {
     MAKE_EXTRA=("$@"); rm -rf "$tmp/run"; write_fixture "$tmp/run" "$FX_STORE" business; rm -rf "$tmp/run/manuscript" "$tmp/run/typeset"
@@ -3957,6 +4021,14 @@ ht_prep_dash() { # $1 = fixture: the guide's chapter gains an em dash outside a 
 ht_prep_guard() { # $1 = fixture: the guide guard never refuses (check 72)
   grep -q 'return 2$' "$1/$SA_HOWTO_GUARD" || die "the guide guard holds no 'return 2' for the self-test to change"
   sed -i 's/return 2$/return 0/' "$1/$SA_HOWTO_GUARD"
+}
+ht_prep_guard_local() { # $1 = fixture: the guide guard names no folder of the project's own (check 72)
+  grep -q '^LOCAL = ' "$1/$SA_HOWTO_GUARD" || die "the guide guard holds no 'LOCAL = ' line for the self-test to change"
+  sed -i 's/^LOCAL = .*/LOCAL = ()/' "$1/$SA_HOWTO_GUARD"
+}
+ht_prep_guard_wide() { # $1 = fixture: the guide guard also lets through how-to/src/TEMPLATE-GUIDE/ (check 72)
+  grep -q '^LOCAL = (' "$1/$SA_HOWTO_GUARD" || die "the guide guard holds no 'LOCAL = (' line for the self-test to change"
+  sed -i 's/^LOCAL = (/LOCAL = (("src", "template-guide"), /' "$1/$SA_HOWTO_GUARD"
 }
 dr_prep_parse() { # $1 = fixture: the stand-in resolver gains a statement Python 3.8 cannot parse
   printf '%s\n' '' '' 'def _smoke_never(value):' '    match value:' '        case _:' '            return value' >> "$1/$DR_PY"

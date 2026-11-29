@@ -345,9 +345,11 @@
 #                  tree, tagged as the release its newest _migrations entry names (v0.6.0), and
 #                  one of them on to DT_NEXT.
 #                   92. The crossing: this template's how-to files arrive by the merge, the
-#                       shared ones and the guide guard by the refresh ('added … shared files
-#                       new in this version'), the guard's settings.json entry and the deny
-#                       Edit(/how-to/**) are there once each, and a second update is quiet.
+#                       shared ones, the guide guard and this template's own refreshed files
+#                       (_common.sh SA_OWN_REFRESH, D62) by the refresh ('added … shared files
+#                       new in this version'), the guard's settings.json entry and each of the
+#                       guide's six denies (D62) are there once each, Edit(/how-to/**) never,
+#                       and a second update is quiet.
 #                       The settings.json the v0.5.0 copy wrote, judged against the real
 #                       family-refresh.json: every hook entry it lists wired exactly once by
 #                       event, matcher and script (the SessionStart compact entry arriving
@@ -389,7 +391,9 @@
 #                       (the first flow, after its crossing), how-to renamed and committed: the
 #                       update to DT_NEXT succeeds, only the restore can write the guide back,
 #                       so both files hold the template's text again and RESTORED lists
-#                       how-to/CONTEXT.md as missing before this update.
+#                       how-to/CONTEXT.md as missing before this update; the restore neither
+#                       writes nor lists the pairs of how-to/src/project/ and
+#                       how-to/workflows/local/ (D62), which stay where the rename took them.
 #                  100. An older Python (the maintainer's decision of 23/10/2026): uvx may run
 #                       Copier, and migrations/family-update.py with it, on a Python older than
 #                       _common.sh's SA_PYTHON_MIN. Run as Copier runs it, in a scratch project
@@ -425,6 +429,46 @@
 #                       update names scrapling as not added 'because a committed version of the
 #                       file held it', and the update to DT_NEXT does not name it again.
 #
+#                  The project's own folders (DESIGN.md D62), on the real template, once per run
+#                  on the first DOC_TYPE: a project copied at the v0.12.0 tag, whose seed denies
+#                  the whole guide with Edit(/how-to/**) and whose owner has committed a file in
+#                  each of how-to/src/project/, how-to/workflows/local/01-mine/ and tooling/local/,
+#                  is updated to the working tree, again, and, after the owner edits two of the
+#                  pairs the update brought, to DT_NEXT.
+#                  104. The update succeeds; the deny list is the copy's with Edit(/how-to/**)
+#                       replaced, where it stood, by the six, in order; one line says
+#                       '▸ syntek-author: replaced in .claude/settings.json: deny Edit(/how-to/**) by'.
+#                  105. The pairs of the three folders arrive by the refresh ('added … new in
+#                       this version'); the owner's three files are byte for byte untouched
+#                       after every update, and no update's output names them.
+#                  106. A second update is a quiet no-op and does not say the swap again.
+#                  107. The owner's committed edits to how-to/src/project/CONTEXT.md and
+#                       how-to/workflows/local/CLAUDE.md survive the update to DT_NEXT, and
+#                       RESTORED lists neither.
+#                  108. At the v0.5.0 crossing (check 95's project): the owner's own files in the
+#                       three folders, two of them at the paths of the pairs the template ships
+#                       there, are byte for byte untouched, RESTORED lists none, and the v0.6.0
+#                       migration names none.
+#
+#                  A rule the data replaces (DESIGN.md D62, D51), on a fixture of two tagged
+#                  releases carrying the real migrations/family-update.py: v0.1.0's seed and
+#                  family-refresh.json deny Edit(/how-to/**); v0.2.0's deny the six and list it
+#                  under "supersedes". One project per case, copied at v0.1.0, set up by its
+#                  owner and committed, updated to v0.2.0, committed and updated again:
+#                  109. Exactly the old rule: the six go where it stood, it goes, one line says
+#                       'replaced in'; the next update changes nothing and says nothing.
+#                  110. An allow of the owner's that opens how-to (Edit(/how-to/src/project/**)):
+#                       settings.json unchanged, one line says the old rule was kept because of
+#                       it; the next update is silent and adds none of the six.
+#                  111. The owner removed the old rule: unchanged, one line says the six were not
+#                       added because of it; the next update is silent and adds none.
+#                  112. The six already there, the old rule gone (as a sibling's update leaves
+#                       it): unchanged and silent.
+#                  113. The old rule and two of the six: only the four missing go in, where the
+#                       old one stood, none twice, and the line names the two it already held.
+#                  114. A git-ignored settings.json keeps its bytes and mtime through both
+#                       updates, each of which names the swap to make by hand in one line.
+#
 #                  A fresh copy prints a MissingFileWarning (the template reads the previous
 #                  answers through _external_data, and a new project has none). It is expected
 #                  and never a finding: only exit statuses and files are judged.
@@ -433,7 +477,7 @@
 #
 #                  What it CANNOT check: an upgrade from any release but v0.1.0 (and v0.3.0 for
 #                  checks 31–34, v0.3.0 and v0.4.0 for checks 60–85, 89 and 103, v0.5.0 for
-#                  checks 92–99), how-to in another letter case on a disk that ignores it (the
+#                  checks 92–99 and 108, v0.12.0 for checks 104–107), how-to in another letter case on a disk that ignores it (the
 #                  guard's own case is tooling-smoke.sh check 72's), or a migration
 #                  the update does not reach (a later release's script needs its own flow here,
 #                  written with the release that moves the folder: DESIGN.md D26, D44); a real
@@ -454,14 +498,15 @@
 #            migrations block of copier.yml, and every update runs for real. The report
 #            fixture runs the real D54 lane (checks 47 and 59), and the discarded updates,
 #            the ignored settings.json and the side branch merged back run on it too (checks
-#            86–88, 90, 91 and 102). Checks 60–85, 89, 92–99 and 103 need the real template,
+#            86–88, 90, 91 and 102). Checks 60–85, 89, 92–99, 103 and 104–108 need the real template,
 #            so the self-test writes the trees, logs and statuses a clean run leaves (dt_synth,
-#            ht_synth) and mutates one input per probe, which proves every judge too.
+#            ht_synth, rl_synth) and mutates one input per probe, which proves every judge too.
+#            The supersedes fixture (checks 109–114) runs for real in both.
 #
 # Requirements: bash 4+, git, rsync, Python at _common.sh's SA_PYTHON_MIN or later, on PATH as
 #               python3 and as UV_PYTHON (the pin refuses an older one, since the update script
 #               refuses to run there), uvx (or COPIER_CMD), and the
-#               v0.1.0, v0.3.0, v0.4.0 and v0.5.0 tags in the template repository (CI checks out with
+#               v0.1.0, v0.3.0, v0.4.0, v0.5.0 and v0.12.0 tags in the template repository (CI checks out with
 #               fetch-depth 0). Network on the first uvx run only. The environment's
 #               SYNTEK_DATA_ROOT is never seen (_common.sh unsets it): the round trip makes
 #               its own root, with its marker, and passes it to each resolver command.
@@ -3063,6 +3108,9 @@ HT_CH07="how-to/src/TEMPLATE-GUIDE/syntek-author/07-the-writing-loop.md"
 HT_SHCH="how-to/src/TEMPLATE-GUIDE/the-data-root.md"
 HT_OVERVIEW="how-to/src/TEMPLATE-GUIDE/syntek-author/01-overview.md"
 HT_STRAYS="how-to/notes.md how-to/src/mine.md"
+# The owner's own files in the project's three folders (D62), the first and third at the paths of
+# the pairs the template ships there (checks 105 and 108).
+HT_LOCAL_OWN="how-to/src/project/CONTEXT.md how-to/src/project/notes.md how-to/workflows/local/CLAUDE.md how-to/workflows/local/01-mine/STEPS.md tooling/local/mine.py"
 # What the v0.6.0 migration says about how-to; after it is renamed (check 99) it says none of it.
 HT_HOWTO_LINES=("how-to is a link" "differs from how-to only in letter case" "Git ignores files under how-to/" "$HT_STAND" "$HT_NOONE")
 HT_RAN=false; HT_DOC=""; HT_W=""
@@ -3076,6 +3124,11 @@ declare -A OU=()
 OX_RAN=false; OX_SKIP=""
 declare -A OX=()
 
+# The shared how-to files that lie in the project's own two folders (D62): refreshed, never restored.
+ht_local_pairs() {
+  local f d
+  for f in $SA_SHARED_HOWTO; do for d in $SA_HOWTO_LOCAL; do [[ "$f" != "$d"/* ]] || printf '%s\n' "$f"; done; done
+}
 # The how-to files a render of DOC_TYPE $1 holds, from the catalogue (_common.sh SA_PATHS).
 ht_shipped() { # $1 = DOC_TYPE
   local gate kind path
@@ -3119,7 +3172,7 @@ run_howto_flow() { # $1 = tagged template, $2 = work dir (made here), $3 = DOC_T
   HT_RAN=true; HT_DOC="$3"; HT_W="$w"
   HTA_COPY=0; HTA_UPD=0; HTA_AGAIN_ST=0; HTA_AGAIN_DIRTY=""; HTA_NEXT_ST=0; HTA_THIRD_ST=0; HTA_THIRD_DIRTY=""
   HTB_OFF_ST=0; HTB_FULL_ST=0; HTC_UPD=0; HTC_SUMS=""; HTC_MIG1=0; HTC_MIG2=0
-  HTD_UPD=0; HTD_UNMERGED=""; HTE_UPD=0; HTF_UPD=0; HTF_CLEAN_N=0; HTF_DIRTY=""; HTF_COMMIT=""; HTF_AGAIN=0
+  HTD_UPD=0; HTD_UNMERGED=""; HTD_LOCAL_SUMS=""; HTE_UPD=0; HTF_UPD=0; HTF_CLEAN_N=0; HTF_DIRTY=""; HTF_COMMIT=""; HTF_AGAIN=0
   HTG_UPD=0
   mkdir -p "$w"
   [[ ${#SA_COPIER[@]} -gt 0 ]] || copier_init
@@ -3181,6 +3234,10 @@ run_howto_flow() { # $1 = tagged template, $2 = work dir (made here), $3 = DOC_T
   printf '# My how-to\n\nMy own map of this folder.\n' > "$p/how-to/CONTEXT.md"
   printf '# My overview — my own words\n\nMy own overview.\n' > "$p/$HT_OVERVIEW"
   cp "$p/how-to/CONTEXT.md" "$w/d-owner-context"
+  # 108: the owner's own files in the project's three folders (D62), two at the shipped pairs' paths.
+  for f in $HT_LOCAL_OWN; do mkdir -p "$(dirname "$p/$f")"; printf '# Mine\n\nMy own %s.\n' "$f" > "$p/$f"; done
+  # shellcheck disable=SC2086  # one word per path
+  HTD_LOCAL_SUMS="$(cd "$p" && sha1sum $HT_LOCAL_OWN)"
   sa_git "$p" add -A && sa_git "$p" commit -q -m 'my own guide files' >>"$log" 2>&1
   rp_update "$p" HEAD >"$w/d1.log" 2>&1 || HTD_UPD=$?
   cat "$w/d1.log" >>"$log"
@@ -3266,7 +3323,7 @@ howto_checks() {
   # 92. The crossing: this template's files by the merge, the shared ones and the guard by the
   # refresh, the guard's entry and the deny once each, then a quiet second update.
   while IFS= read -r f; do [[ -f "$w/a-mid/$f" ]] || missing+=" $f"; done < <(ht_shipped "$HT_DOC")
-  v="$(python3 - "$w/a-mid/.claude/settings.json" "$SA_HOWTO_GUARD" "$SA_HOWTO_DENY" <<'PY'
+  v="$(python3 - "$w/a-mid/.claude/settings.json" "$SA_HOWTO_GUARD" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'PY'
 import json, sys
 try:
     d = json.load(open(sys.argv[1], encoding="utf-8"))
@@ -3274,14 +3331,17 @@ except Exception:
     print("settings.json does not parse"); sys.exit(0)
 pre = (d.get("hooks") or {}).get("PreToolUse") or []
 n = sum(1 for e in pre if any(sys.argv[2] in str(h.get("command", "")) for h in e.get("hooks") or []))
-m = ((d.get("permissions") or {}).get("deny") or []).count(sys.argv[3])
-print("ok" if (n, m) == (1, 1) else f"settings.json runs the guide guard in {n} PreToolUse entries and denies {sys.argv[3]} {m} time(s)")
+deny = (d.get("permissions") or {}).get("deny") or []
+bad = [f"denies {r} {deny.count(r)} time(s)" for r in sys.argv[3].split() if deny.count(r) != 1]
+bad += [f"still denies {sys.argv[4]} {deny.count(sys.argv[4])} time(s)"] if sys.argv[4] in deny else []
+bad = ([f"runs the guide guard in {n} PreToolUse entries"] if n != 1 else []) + bad
+print("ok" if not bad else "settings.json " + ", ".join(bad))
 PY
 )"
   v29="$(ht_d29 "$w/a-mid/.claude/settings.json" "$w/a-settings-before.json" "$w/a-refresh.json")"
   a="$(grep -E "^▸ syntek-author: added [0-9]+ shared files? new in this version: " "$w/a1.log" | tail -1 || true)"
   r=""
-  for f in $SA_SHARED_HOWTO $SA_HOWTO_GUARD; do [[ ", ${a##*: }, " == *", $f, "* ]] || r+=" $f"; done
+  for f in $SA_SHARED_HOWTO $SA_HOWTO_GUARD $SA_OWN_REFRESH; do [[ ", ${a##*: }, " == *", $f, "* ]] || r+=" $f"; done
   if [[ "$HTA_UPD" -ne 0 ]]; then
     finding "check 92 — $L the crossing update failed (exit $HTA_UPD) — see $w/a1.log"
   elif [[ -n "$missing" ]]; then
@@ -3293,7 +3353,7 @@ PY
   elif [[ "$v29" != ok ]]; then
     finding "check 92 — $L after the crossing, judged against family-refresh.json: ${v29:0:400}"
   elif [[ -n "$r" ]]; then
-    finding "check 92 — $L the refresh did not report adding the shared files and the guard as new in this version:${r:0:300}"
+    finding "check 92 — $L the refresh did not report adding the shared files, the guard and this template's own refreshed files as new in this version:${r:0:300}"
   elif [[ "$(ht_quiet "$HTA_AGAIN_ST" "$w/a2.log" "$HTA_AGAIN_DIRTY")" != ok ]]; then
     finding "check 92 — $L a second update was no quiet no-op: $(ht_quiet "$HTA_AGAIN_ST" "$w/a2.log" "$HTA_AGAIN_DIRTY")"
   fi
@@ -3357,6 +3417,20 @@ PY
   elif ! ht_migration_part "$w/d1.log" | grep -qF "    $HT_OVERVIEW    git show"; then
     finding "check 96 — $L the v0.6.0 migration did not list the owner's $HT_OVERVIEW"
   fi
+  # 108. D62: the owner's own files in the project's three folders, two at the paths of the pairs
+  # the template ships there: untouched, never RESTORED, and never named by the v0.6.0 migration.
+  r=""; for f in $HT_LOCAL_OWN; do [[ "$(dt_section_of "$w/d1.log" "$f")" != "$HT_RESTORED_SEC"* ]] || r+=" $f"; done
+  s=""; for f in $HT_LOCAL_OWN; do if ht_migration_part "$w/d1.log" | grep -qF "    $f"; then s+=" $f"; fi; done
+  # shellcheck disable=SC2086  # one word per path
+  if [[ "$HTD_UPD" -ne 0 ]]; then
+    :   # check 95 reports the failed update
+  elif [[ "$(cd "$w/d" && sha1sum $HT_LOCAL_OWN 2>/dev/null)" != "$HTD_LOCAL_SUMS" ]]; then
+    finding "check 108 — $L the crossing changed or removed a file of the owner's in how-to/src/project/, how-to/workflows/local/ or tooling/local/"
+  elif [[ -n "$r" ]]; then
+    finding "check 108 — $L the report lists a file of the owner's own folders under RESTORED:$r"
+  elif [[ -n "$s" ]]; then
+    finding "check 108 — $L the v0.6.0 migration names a file of the owner's own folders:$s"
+  fi
   # 97. how-to as a link inside the project: named, and nothing restored through it.
   r=""; for f in $SA_SHARED_HOWTO; do [[ ! -e "$w/e/docs-notes/${f#how-to/}" ]] || r+=" ${f#how-to/}"; done
   if [[ "$HTE_UPD" -ne 0 ]]; then
@@ -3405,6 +3479,8 @@ PY
     finding "check 99 — $L at the release, after git mv how-to my-how-to, the update to $DT_NEXT did not put the guide back (missing:${a:- none}; not the template's text:${b:- none})"
   elif ! grep -qF 'was:     missing before this update' <<< "$ent"; then
     finding "check 99 — $L at the release, after the rename, RESTORED does not list how-to/CONTEXT.md as missing before this update"
+  elif r="$(for f in $(ht_local_pairs); do [[ ! -e "$w/g/$f" && "$(dt_section_of "$w/g1.log" "$f")" != "$HT_RESTORED_SEC"* ]] || printf ' %s' "$f"; done)"; [[ -n "$r" ]]; then
+    finding "check 99 — $L at the release, after the rename, the restore wrote or listed a pair of the owner's two how-to folders (D62):$r"
   fi
 }
 
@@ -3428,6 +3504,7 @@ ht_synth() { # $1 = dir (new)
 import copy, json, sys
 s = json.load(open(sys.argv[1], encoding="utf-8"))["settings"]
 after = copy.deepcopy(s)
+after.pop("supersedes", None)   # the data's, never a settings.json key
 for e in after["hooks"].get("UserPromptSubmit", []) + after["hooks"].get("PreCompact", []):
     for h in e["hooks"]:
         h["command"] = h["command"].replace(") || exit 0; [ -f", ") && [ -f").replace('" ] || exit 0; exec', '" ] && exec')
@@ -3436,7 +3513,7 @@ before = copy.deepcopy(after)
 before["hooks"].pop("SessionStart", None)
 before.pop("idleCompaction", None)
 before["hooks"]["PreToolUse"] = before["hooks"]["PreToolUse"][:1]
-before["permissions"]["deny"] = [r for r in before["permissions"]["deny"] if r != sys.argv[4]]
+before["permissions"]["deny"] = [r for r in before["permissions"]["deny"] if r not in set(sys.argv[4].split())]
 for path, d in ((sys.argv[2], after), (sys.argv[3], before)):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=2)
@@ -3444,7 +3521,7 @@ for path, d in ((sys.argv[2], after), (sys.argv[3], before)):
 PY
   # shellcheck disable=SC2086  # one word per path
   { printf '%s, the user guide, how-to/ (DESIGN.md D56); report only\n' "$HT_MIG_MARK"
-    printf '▸ syntek-author: added %d shared files new in this version: %s\n' 14 "$(printf '%s, ' $SA_SHARED_HOWTO $SA_HOWTO_GUARD | sed 's/, $//')"
+    printf '▸ syntek-author: added %d shared files new in this version: %s\n' "$(wc -w <<< "$SA_SHARED_HOWTO $SA_HOWTO_GUARD $SA_OWN_REFRESH")" "$(printf '%s, ' $SA_SHARED_HOWTO $SA_HOWTO_GUARD $SA_OWN_REFRESH | sed 's/, $//')"
     printf '%s, 0.5.0 → 0.6.0\n  The template changed 60 files here: 46 delivered, 14 added.\n' "$RP_HEAD"; } > "$w/a1.log"
   printf '%s, 0.6.0 → 0.6.0: the template did not change.\n' "$RP_HEAD" > "$w/a2.log"
   # 98: the edited and the deleted chapter restored by the next release.
@@ -3473,6 +3550,9 @@ PY
   mkdir -p "$w/d/$(dirname "$HT_OVERVIEW")" "$w/d-tpl/$(dirname "$HT_OVERVIEW")"
   for f in how-to/CONTEXT.md "$HT_OVERVIEW"; do printf '# the template — its text\n' > "$w/d/$f"; cp "$w/d/$f" "$w/d-tpl/$f"; done
   printf '# My how-to\n' > "$w/d-owner-context"; cp "$w/d-owner-context" "$w/d-yours-context"
+  for f in $HT_LOCAL_OWN; do mkdir -p "$(dirname "$w/d/$f")"; printf 'mine\n' > "$w/d/$f"; done
+  # shellcheck disable=SC2086  # one word per path
+  HTD_LOCAL_SUMS="$(cd "$w/d" && sha1sum $HT_LOCAL_OWN)"
   { printf '%s, the user guide, how-to/ (DESIGN.md D56); report only\n' "$HT_MIG_MARK"
     printf '\n  2 file(s) of yours %s. The update report that follows puts\n' "$HT_STAND"
     printf '    %s    git show HEAD:%s\n' how-to/CONTEXT.md how-to/CONTEXT.md "$HT_OVERVIEW" "$HT_OVERVIEW"
@@ -3722,6 +3802,12 @@ ht_self_test() { # $1 = scratch dir
   dt_json "$w/a-mid/.claude/settings.json" 'd.pop("idleCompaction")'
   probe "check 92 fires when idleCompaction does not arrive" "check 92 — [theology from v0.5.0] after the crossing, judged against family-refresh.json: idleCompaction is written 0 time(s)"
   cp -p -- "$k/settings" "$w/a-mid/.claude/settings.json"
+  dt_json "$w/a-mid/.claude/settings.json" 'd["permissions"]["deny"].remove("Edit(/how-to/docs/**)")'
+  probe "check 92 fires when one of the guide's six denies does not arrive" "check 92 — [theology from v0.5.0] after the crossing, settings.json denies Edit(/how-to/docs/**) 0 time(s)"
+  cp -p -- "$k/settings" "$w/a-mid/.claude/settings.json"
+  dt_json "$w/a-mid/.claude/settings.json" "d[\"permissions\"][\"deny\"].append(\"$SA_HOWTO_DENY_OLD\")"
+  probe "check 92 fires when the old guide deny arrives beside the six" "check 92 — [theology from v0.5.0] after the crossing, settings.json still denies $SA_HOWTO_DENY_OLD 1 time(s)"
+  cp -p -- "$k/settings" "$w/a-mid/.claude/settings.json"
   mv "$w/a-mid/$HT_CH07" "$k/ch07"
   probe "check 92 fires when a chapter does not arrive" "check 92 — [theology from v0.5.0] after the crossing, the guide lacks: $HT_CH07"; mv "$k/ch07" "$w/a-mid/$HT_CH07"
   printf 'x\n' > "$w/b-off/how-to/CONTEXT.md"
@@ -3754,7 +3840,409 @@ ht_self_test() { # $1 = scratch dir
   cp "$w/g1.log" "$k/g1"; sed -i '0,/was:     missing/s//was:     not in Git/' "$w/g1.log"
   probe "check 99 fires when RESTORED does not say the guide was missing" "check 99 — [theology from v0.5.0] at the release, after the rename, RESTORED does not list how-to/CONTEXT.md"
   cp "$k/g1" "$w/g1.log"
+  f="${HT_LOCAL_OWN%% *}"; mkdir -p "$(dirname "$w/g/$f")"; printf 'x\n' > "$w/g/$f"
+  probe "check 99 fires when, at the release, the restore writes a pair of the owner's two how-to folders" "check 99 — [theology from v0.5.0] at the release, after the rename, the restore wrote or listed a pair of the owner's two how-to folders (D62): $f"
+  rm -f "$w/g/$f"
+  cp "$w/d/tooling/local/mine.py" "$k/mine"; printf 'changed\n' > "$w/d/tooling/local/mine.py"
+  probe "check 108 fires when the crossing changes a file in the owner's own folders" "check 108 — [theology from v0.5.0] the crossing changed or removed a file of the owner's"
+  cp "$k/mine" "$w/d/tooling/local/mine.py"
+  cp "$w/d1.log" "$k/d1"; printf '    how-to/src/project/notes.md\n        was:     x\n' >> "$w/d1.log"
+  probe "check 108 fires when the report lists an owner's file in their own folder under RESTORED" "check 108 — [theology from v0.5.0] the report lists a file of the owner's own folders under RESTORED: how-to/src/project/notes.md"
+  cp "$k/d1" "$w/d1.log"
+  sed -i "0,/^    how-to\/CONTEXT.md    git show/s//    how-to\/workflows\/local\/CLAUDE.md    git show HEAD:x\n&/" "$w/d1.log"
+  probe "check 108 fires when the v0.6.0 migration names a file of the owner's own folders" "check 108 — [theology from v0.5.0] the v0.6.0 migration names a file of the owner's own folders: how-to/workflows/local/CLAUDE.md"
+  cp "$k/d1" "$w/d1.log"
   HT_RAN=false
+}
+
+# ── The project's own folders and the deny swap on a real update (D62) ───────
+#
+# Checks 104–107, on the real template, once per run on the first DOC_TYPE: a project copied at
+# v0.12.0, whose seed denies the whole guide with the one rule D62 replaces, holds files of the
+# owner's in the three folders D62 makes the project's own, is updated to the working tree,
+# updated again, and, once the owner has edited two of the pairs the update brought, updated to
+# DT_NEXT. As in checks 92–99, the flow keeps what the judges read, so --self-test proves them on
+# synthetic trees (rl_synth) with one mutation per check.
+RL_FROM="v0.12.0"
+RL_REPLACED="▸ syntek-author: replaced in .claude/settings.json: deny $SA_HOWTO_DENY_OLD by "
+RL_OWN="how-to/src/project/notes.md how-to/workflows/local/01-mine/STEPS.md tooling/local/mine.py"
+RL_EDITED="how-to/src/project/CONTEXT.md how-to/workflows/local/CLAUDE.md"
+RL_RAN=false; RL_W=""; RL_DOC=""
+
+run_rel_flow() { # $1 = tagged template, $2 = work dir (made here), $3 = DOC_TYPE
+  local tpl="$1" w="$2/rl" log="$2/rl-flow.log" p f
+  RL_RAN=true; RL_W="$w"; RL_DOC="$3"
+  RL_COPY=0; RL_U1=0; RL_U2=0; RL_U2_DIRTY=""; RL_U3=0; RL_SUMS=""; RL_EDIT_SUMS=""
+  mkdir -p "$w"
+  [[ ${#SA_COPIER[@]} -gt 0 ]] || copier_init
+  next_release "$tpl" >>"$log" 2>&1 || die "could not tag a later release in $tpl"
+  git -C "$tpl" rev-parse -q --verify "refs/tags/$RL_FROM" >/dev/null 2>&1 \
+    || die "$tpl has no $RL_FROM tag — the update into the project's own folders cannot be proven (CI needs fetch-depth: 0)"
+  p="$w/p"
+  rp_copy "$tpl" "$RL_FROM" "$p" "$3" >>"$log" 2>&1 || RL_COPY=$?
+  [[ "$RL_COPY" -eq 0 ]] || return 0
+  [[ -d "$p/.git" ]] || sa_git "$p" init -q
+  for f in $RL_OWN; do mkdir -p "$(dirname "$p/$f")"; printf '# Mine\n\nMy own %s.\n' "$f" > "$p/$f"; done
+  sa_git "$p" add -A && sa_git "$p" commit -q -m "copied at $RL_FROM, with files of my own" >>"$log" 2>&1
+  # shellcheck disable=SC2086  # one word per path
+  RL_SUMS="$(cd "$p" && sha1sum $RL_OWN)"
+  cp -p -- "$p/.claude/settings.json" "$w/before.json" 2>>"$log" || true
+  rp_update "$p" HEAD >"$w/u1.log" 2>&1 || RL_U1=$?
+  cat "$w/u1.log" >>"$log"
+  mkdir -p "$w/mid"; cp -p -- "$p/.claude/settings.json" "$w/mid/settings.json" 2>>"$log" || true
+  for f in $(ht_local_pairs) $SA_OWN_REFRESH; do
+    [[ ! -f "$p/$f" ]] || { mkdir -p "$(dirname "$w/mid/$f")"; cp -p -- "$p/$f" "$w/mid/$f"; }
+  done
+  sa_git "$p" add -A && sa_git "$p" commit -q -m 'updated' >>"$log" 2>&1 || true
+  rp_update "$p" HEAD >"$w/u2.log" 2>&1 || RL_U2=$?
+  cat "$w/u2.log" >>"$log"; RL_U2_DIRTY="$(git -C "$p" status --porcelain)"
+  for f in $RL_EDITED; do [[ ! -f "$p/$f" ]] || printf '\nMy own line in my own folder.\n' >> "$p/$f"; done
+  sa_git "$p" add -A && sa_git "$p" commit -q -m 'my edits to the pairs of my own folders' >>"$log" 2>&1 || true
+  # shellcheck disable=SC2086  # one word per path
+  RL_EDIT_SUMS="$(cd "$p" && sha1sum $RL_EDITED 2>/dev/null)"
+  rp_update "$p" "$DT_NEXT" >"$w/u3.log" 2>&1 || RL_U3=$?
+  cat "$w/u3.log" >>"$log"
+  return 0
+}
+
+# The deny list after the update against the one before: the old rule gone and the six where it
+# stood, in order, the rest as it was → 'ok' or why.
+rl_deny_judge() { # $1 = settings.json before, $2 = settings.json after
+  python3 - "$1" "$2" "$SA_HOWTO_DENY_OLD" "$SA_HOWTO_DENY" <<'PY'
+import json, sys
+try:
+    before, after = (json.load(open(p, encoding="utf-8"))["permissions"]["deny"] for p in sys.argv[1:3])
+except (OSError, ValueError, KeyError, TypeError) as e:
+    print(f"a settings.json is unreadable or holds no deny list ({e})"); sys.exit(0)
+old, six = sys.argv[3], sys.argv[4].split()
+if old not in before:
+    print(f"the copy's settings.json does not deny {old}, so the swap was never tested"); sys.exit(0)
+at = before.index(old)
+want = before[:at] + six + [r for r in before[at + 1:] if r != old]
+print("ok" if after == want else f"the deny list is {after}, not {want} (the six where {old} stood, in order, and it gone)")
+PY
+}
+
+rel_checks() {
+  local L="[$RL_DOC from $RL_FROM]" w="$RL_W" f r v a n
+  if [[ "$RL_COPY" -ne 0 ]]; then
+    finding "check 104 — $L the copy at $RL_FROM failed (exit $RL_COPY) — see rl-flow.log beside $w"
+    return 0
+  fi
+  # 104. The swap in place, said once.
+  v="$(rl_deny_judge "$w/before.json" "$w/mid/settings.json")"
+  n="$(grep -cF "$RL_REPLACED" "$w/u1.log" || true)"
+  if [[ "$RL_U1" -ne 0 ]]; then
+    finding "check 104 — $L the update to the working tree failed (exit $RL_U1) — see $w/u1.log"
+  elif [[ "$v" != ok ]]; then
+    finding "check 104 — $L after the update, ${v:0:400}"
+  elif [[ "$n" -ne 1 ]]; then
+    finding "check 104 — $L the update printed '${RL_REPLACED% by }' $n time(s), not once"
+  fi
+  # 105. The pairs arrive by the refresh; the owner's files in the three folders are untouched and
+  # named nowhere.
+  a="$(grep -E "^▸ syntek-author: added [0-9]+ shared files? new in this version: " "$w/u1.log" | tail -1 || true)"
+  r=""; for f in $(ht_local_pairs) $SA_OWN_REFRESH; do [[ -f "$w/mid/$f" && ", ${a##*: }, " == *", $f, "* ]] || r+=" $f"; done
+  v=""; for f in $RL_OWN; do if grep -qF "$f" "$w/u1.log" "$w/u2.log" "$w/u3.log" 2>/dev/null; then v+=" $f"; fi; done
+  # shellcheck disable=SC2086  # one word per path
+  if [[ "$RL_U1" -ne 0 ]]; then
+    :   # check 104 reports the failed update
+  elif [[ -n "$r" ]]; then
+    finding "check 105 — $L the update did not add, as new in this version, the pairs of the project's own folders:$r"
+  elif [[ "$(cd "$w/p" && sha1sum $RL_OWN 2>/dev/null)" != "$RL_SUMS" ]]; then
+    finding "check 105 — $L an update changed or removed a file of the owner's in how-to/src/project/, how-to/workflows/local/ or tooling/local/"
+  elif [[ -n "$v" ]]; then
+    finding "check 105 — $L an update's output names a file of the owner's own folders:$v"
+  fi
+  # 106. A second update is a quiet no-op, the swap not said again.
+  if [[ "$RL_U1" -eq 0 ]]; then
+    v="$(ht_quiet "$RL_U2" "$w/u2.log" "$RL_U2_DIRTY")"
+    if [[ "$v" != ok ]]; then
+      finding "check 106 — $L a second update was no quiet no-op: $v"
+    elif grep -qF "${RL_REPLACED% by }" "$w/u2.log"; then
+      finding "check 106 — $L a second update said the deny was replaced again"
+    fi
+  fi
+  # 107. The owner's edits to the pairs of their own folders survive the next release, and the
+  # restore never lists them.
+  r=""; for f in $RL_EDITED; do [[ "$(dt_section_of "$w/u3.log" "$f")" != "$HT_RESTORED_SEC"* ]] || r+=" $f"; done
+  # shellcheck disable=SC2086  # one word per path
+  if [[ "$RL_U1" -ne 0 ]]; then
+    :
+  elif [[ "$RL_U3" -ne 0 ]]; then
+    finding "check 107 — $L the update to $DT_NEXT after the owner edited the pairs of their own folders failed (exit $RL_U3)"
+  elif [[ -z "$RL_EDIT_SUMS" || "$(cd "$w/p" && sha1sum $RL_EDITED 2>/dev/null)" != "$RL_EDIT_SUMS" ]]; then
+    finding "check 107 — $L the update to $DT_NEXT put back or removed the owner's edit to a pair of their own folders"
+  elif [[ -n "$r" ]]; then
+    finding "check 107 — $L the update to $DT_NEXT lists under RESTORED a pair of the owner's own folders:$r"
+  fi
+}
+
+# The trees and logs of the D62 flow, as a clean run leaves them (checks 104–107, --self-test).
+rl_synth() { # $1 = dir (new)
+  local w="$1/rl" f
+  mkdir -p "$w/p" "$w/mid"
+  RL_RAN=true; RL_W="$w"; RL_DOC=theology
+  RL_COPY=0; RL_U1=0; RL_U2=0; RL_U2_DIRTY=""; RL_U3=0
+  python3 - "$w/before.json" "$w/mid/settings.json" "$SA_HOWTO_DENY_OLD" "$SA_HOWTO_DENY" <<'PY'
+import json, sys
+old, six = sys.argv[3], sys.argv[4].split()
+for path, deny in ((sys.argv[1], ["Edit(build/**)", old, "Edit(/.env)"]), (sys.argv[2], ["Edit(build/**)"] + six + ["Edit(/.env)"])):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"model": "opus", "permissions": {"deny": deny}}, f, indent=2)
+        f.write("\n")
+PY
+  for f in $(ht_local_pairs) $SA_OWN_REFRESH; do mkdir -p "$(dirname "$w/mid/$f")"; printf 'x\n' > "$w/mid/$f"; done
+  for f in $RL_OWN $RL_EDITED; do mkdir -p "$(dirname "$w/p/$f")"; printf 'mine\n' > "$w/p/$f"; done
+  # shellcheck disable=SC2086  # one word per path
+  RL_SUMS="$(cd "$w/p" && sha1sum $RL_OWN)"
+  # shellcheck disable=SC2086  # one word per path
+  RL_EDIT_SUMS="$(cd "$w/p" && sha1sum $RL_EDITED)"
+  # shellcheck disable=SC2086,SC2046  # one word per path
+  { printf '%s%s\n' "$RL_REPLACED" "$(printf 'deny %s; ' $SA_HOWTO_DENY | sed 's/; $//')"
+    printf '▸ syntek-author: added %d shared files new in this version: %s\n' "$(wc -w <<< "$(ht_local_pairs) $SA_OWN_REFRESH")" "$(printf '%s, ' $(ht_local_pairs) $SA_OWN_REFRESH | sed 's/, $//')"
+    printf '%s, 0.12.0 → 0.12.0\n  The template changed 40 files here: 34 delivered, 6 added.\n' "$RP_HEAD"; } > "$w/u1.log"
+  printf '%s, 0.12.0 → 0.12.0: the template did not change.\n' "$RP_HEAD" > "$w/u2.log"
+  printf '%s, 0.12.0 → 0.12.1\n  The template changed 1 file here: 1 delivered.\n' "$RP_HEAD" > "$w/u3.log"
+}
+
+rl_self_test() { # $1 = scratch dir
+  local w k="$1/rl-kept" f
+  rl_synth "$1/rl-synth"; w="$RL_W"
+  st_baseline "the trees and logs of a real update across D62 (synthetic)"
+  mkdir -p "$k"; cp -p -- "$w/mid/settings.json" "$k/settings"
+  dt_json "$w/mid/settings.json" "d[\"permissions\"][\"deny\"].insert(1, \"$SA_HOWTO_DENY_OLD\")"
+  probe "check 104 fires when the old guide deny survives the update" "check 104 — [theology from $RL_FROM] after the update, the deny list is"
+  cp -p -- "$k/settings" "$w/mid/settings.json"
+  dt_json "$w/mid/settings.json" 'd["permissions"]["deny"].append(d["permissions"]["deny"].pop(1))'
+  probe "check 104 fires when the six do not stand where the old rule stood" "check 104 — [theology from $RL_FROM] after the update, the deny list is"
+  cp -p -- "$k/settings" "$w/mid/settings.json"
+  cp "$w/u1.log" "$k/u1"; sed -i '1d' "$w/u1.log"
+  probe "check 104 fires when the update does not say it replaced the deny" "check 104 — [theology from $RL_FROM] the update printed"
+  cp "$k/u1" "$w/u1.log"
+  f="$(ht_local_pairs | head -1)"; mv "$w/mid/$f" "$k/pair"
+  probe "check 105 fires when a pair of the project's own folders does not arrive" "check 105 — [theology from $RL_FROM] the update did not add, as new in this version, the pairs of the project's own folders: $f"
+  mv "$k/pair" "$w/mid/$f"
+  cp "$w/p/tooling/local/mine.py" "$k/mine"; printf 'changed\n' > "$w/p/tooling/local/mine.py"
+  probe "check 105 fires when an update changes an owner's file in their own folder" "check 105 — [theology from $RL_FROM] an update changed or removed a file of the owner's"
+  cp "$k/mine" "$w/p/tooling/local/mine.py"
+  printf '    how-to/workflows/local/01-mine/STEPS.md\n' >> "$w/u2.log"
+  probe "check 105 fires when an update names an owner's file in their own folder" "check 105 — [theology from $RL_FROM] an update's output names a file of the owner's own folders: how-to/workflows/local/01-mine/STEPS.md"
+  printf '%s, 0.12.0 → 0.12.0: the template did not change.\n' "$RP_HEAD" > "$w/u2.log"
+  RL_U2_DIRTY=" M .claude/settings.json"
+  probe "check 106 fires when a second update changes a file" "check 106 — [theology from $RL_FROM] a second update was no quiet no-op: 1 path(s) changed"
+  RL_U2_DIRTY=""
+  printf '%sdeny x\n' "$RL_REPLACED" >> "$w/u2.log"
+  probe "check 106 fires when a second update replaces the deny again" "check 106 — [theology from $RL_FROM] a second update was no quiet no-op: 2 ▸ line(s)"
+  printf '%s, 0.12.0 → 0.12.0: the template did not change.\n' "$RP_HEAD" > "$w/u2.log"
+  cp "$w/p/how-to/src/project/CONTEXT.md" "$k/ctx"; printf 'x\n' > "$w/p/how-to/src/project/CONTEXT.md"
+  probe "check 107 fires when the next release puts back an owner's edited pair" "check 107 — [theology from $RL_FROM] the update to $DT_NEXT put back or removed"
+  cp "$k/ctx" "$w/p/how-to/src/project/CONTEXT.md"
+  { printf "\n  %s, because how-to/ is read-only (what you had is in Git) (1):\n" "$HT_RESTORED_SEC"
+    printf '    how-to/workflows/local/CLAUDE.md\n        compare: x\n'; } >> "$w/u3.log"
+  probe "check 107 fires when the restore lists an owner's pair" "check 107 — [theology from $RL_FROM] the update to $DT_NEXT lists under RESTORED a pair of the owner's own folders: how-to/workflows/local/CLAUDE.md"
+  printf '%s, 0.12.0 → 0.12.1\n  The template changed 1 file here: 1 delivered.\n' "$RP_HEAD" > "$w/u3.log"
+  RL_RAN=false
+}
+
+# ── A rule the data replaces ("supersedes", D62), on a fixture ──────────────
+#
+# Checks 109–114, once per run and in --self-test alike, on a fixture of two tagged releases
+# carrying the real migrations/family-update.py: v0.1.0's seed settings.json and family-refresh.json
+# deny the whole guide with the one rule D62 replaces; v0.2.0's deny the six and list the
+# "supersedes" entry. One project per case is copied at v0.1.0, set up by its owner and committed,
+# updated to v0.2.0, committed, and updated again. The judges read the settings.json each stage
+# left and the two logs.
+SUP_CASES="swap allow removed present partial ignored"
+SUP_ALLOW="Edit(/how-to/src/project/**)"
+SUP_LINES='^▸ syntek-author: (replaced in \S+: deny |kept deny \S+ in \S+, because an allow of yours opens |not added to \S+, because you removed deny )'
+SUP_RAN=false; SUP_W=""
+declare -A SUP=()
+
+sup_fixture() { # $1 = dest
+  local t="$1"
+  sa_fixture_template "$t" >/dev/null || return 1
+  sa_add_update "$t" syntek-author "" || return 1
+  sup_release "$t" "Edit(build/**) $SA_HOWTO_DENY_OLD" "" || return 1
+  sa_git "$t" add -A && sa_git "$t" commit -q -m 'release 1: the whole guide denied' && sa_git "$t" tag v0.1.0 || return 1
+  sup_release "$t" "Edit(build/**) $SA_HOWTO_DENY" supersedes || return 1
+  sa_git "$t" add -A && sa_git "$t" commit -q -m 'release 2: the six, and the rule they replace' && sa_git "$t" tag v0.2.0
+}
+sup_release() { # $1 = fixture, $2 = deny rules, $3 = supersedes (or empty): the seed and the data
+  python3 - "$1/template/.claude/settings.json" "$1/migrations/family-refresh.json" "$2" "$3" "$SA_HOWTO_DENY_OLD" "$SA_HOWTO_DENY" <<'PY'
+import json, sys
+seed, data, deny, sup, old, six = sys.argv[1:]
+with open(seed, "w", encoding="utf-8") as f:
+    json.dump({"model": "opus", "permissions": {"deny": deny.split()}}, f, indent=2)
+    f.write("\n")
+d = json.load(open(data, encoding="utf-8"))
+d["settings"] = {"permissions": {"deny": deny.split()}}   # no hook: its script is not in the fixture
+if sup:
+    d["settings"]["supersedes"] = [{"key": "permissions.deny", "old": old, "new": six.split()}]
+json.dump(d, open(data, "w", encoding="utf-8"), indent=2)
+PY
+}
+
+sup_owner() { # $1 = project, $2 = case: the owner's own change before the update, committed
+  local p="$1"
+  case "$2" in
+    allow)   dt_json "$p/.claude/settings.json" "d.setdefault(\"permissions\", {}).setdefault(\"allow\", []).append(\"$SUP_ALLOW\")" ;;
+    removed) dt_json "$p/.claude/settings.json" "d[\"permissions\"][\"deny\"].remove(\"$SA_HOWTO_DENY_OLD\")" ;;
+    present) dt_json "$p/.claude/settings.json" "d[\"permissions\"][\"deny\"] = [\"Edit(build/**)\"] + \"$SA_HOWTO_DENY\".split()" ;;
+    partial) dt_json "$p/.claude/settings.json" "s = \"$SA_HOWTO_DENY\".split(); d[\"permissions\"][\"deny\"] += [s[3], s[0]]" ;;
+    ignored) printf '.claude/settings.json\n' >> "$p/.gitignore"; sa_git "$p" rm -q --cached -- .claude/settings.json ;;
+    *) ;;
+  esac
+  sa_git "$p" add -A && sa_git "$p" commit -q --allow-empty -m "the owner's settings: $2"
+}
+
+run_sup_flow() { # $1 = work dir
+  local w="$1/sup" log="$1/sup-flow.log" k p
+  SUP_RAN=true; SUP_W="$w"; SUP=()
+  mkdir -p "$w"
+  [[ ${#SA_COPIER[@]} -gt 0 ]] || copier_init
+  sup_fixture "$w/tpl" >>"$log" 2>&1 || { SUP[fixture]=1; return 0; }
+  for k in $SUP_CASES; do
+    p="$w/$k"; SUP[$k.st]=""
+    rp_copy "$w/tpl" v0.1.0 "$p" theology >>"$log" 2>&1 || SUP[$k.st]+="copy $? "
+    { [[ -d "$p/.git" ]] || sa_git "$p" init -q; sa_git "$p" add -A && sa_git "$p" commit -q -m 'copied at v0.1.0'; } >>"$log" 2>&1
+    sup_owner "$p" "$k" >>"$log" 2>&1 || SUP[$k.st]+="owner $? "
+    cp -p -- "$p/.claude/settings.json" "$w/$k-0.json"; SUP[$k.stat0]="$(dt_stat "$p/.claude/settings.json")"
+    rp_update "$p" v0.2.0 >"$w/$k-1.log" 2>&1 || SUP[$k.st]+="update $? "
+    cp -p -- "$p/.claude/settings.json" "$w/$k-1.json"; SUP[$k.stat1]="$(dt_stat "$p/.claude/settings.json")"
+    sa_git "$p" add -A >>"$log" 2>&1 && sa_git "$p" commit -q -m 'updated to v0.2.0' >>"$log" 2>&1 || true
+    rp_update "$p" v0.2.0 >"$w/$k-2.log" 2>&1 || SUP[$k.st]+="again $? "
+    cp -p -- "$p/.claude/settings.json" "$w/$k-2.json"; SUP[$k.stat2]="$(dt_stat "$p/.claude/settings.json")"
+    SUP[$k.dirty]="$(git -C "$p" status --porcelain)"
+    cat "$w/$k-1.log" "$w/$k-2.log" >>"$log"
+  done
+}
+
+# The deny list after the update, from the one before → 'ok' or why: 'swap' wants the six (those
+# missing) where the old rule stood and it gone, every other case the list unchanged.
+sup_deny_judge() { # $1 = before, $2 = after, $3 = case
+  python3 - "$1" "$2" "$3" "$SA_HOWTO_DENY_OLD" "$SA_HOWTO_DENY" <<'PY'
+import json, sys
+try:
+    before, after = (json.load(open(p, encoding="utf-8"))["permissions"]["deny"] for p in sys.argv[1:3])
+except (OSError, ValueError, KeyError, TypeError) as e:
+    print(f"a settings.json is unreadable or holds no deny list ({e})"); sys.exit(0)
+case, old, six = sys.argv[3], sys.argv[4], sys.argv[5].split()
+if case in ("swap", "partial"):
+    at = before.index(old) if old in before else None
+    want = None if at is None else before[:at] + [w for w in six if w not in before] + [r for r in before[at + 1:] if r != old]
+else:
+    want = before
+dups = sorted({r for r in after if after.count(r) > 1})
+print("ok" if after == want and not dups else f"the deny list is {after}, not {want}")
+PY
+}
+
+sup_checks() {
+  local L="[supersedes fixture]" w="$SUP_W" k n m c v f0
+  if [[ -n "${SUP[fixture]:-}" ]]; then
+    finding "check 109 — $L the fixture could not be built — see sup-flow.log beside $w"
+    return 0
+  fi
+  for k in $SUP_CASES; do
+    case "$k" in
+      swap) c=109 ;; allow) c=110 ;; removed) c=111 ;; present) c=112 ;; partial) c=113 ;; ignored) c=114 ;;
+    esac
+    if [[ -n "${SUP[$k.st]}" ]]; then
+      finding "check $c — $L case $k: a stage failed (${SUP[$k.st]% })"
+      continue
+    fi
+    n="$(grep -cE "$SUP_LINES" "$w/$k-1.log" || true)"; m="$(grep -cE "$SUP_LINES" "$w/$k-2.log" || true)"; f0=${#FINDINGS[@]}
+    case "$k" in
+      swap|partial)
+        v="$(sup_deny_judge "$w/$k-0.json" "$w/$k-1.json" "$k")"
+        if [[ "$v" != ok ]]; then
+          finding "check $c — $L case $k: after the update, $v"
+        elif [[ "$n" -ne 1 ]] || ! grep -qF "▸ syntek-author: replaced in .claude/settings.json: deny $SA_HOWTO_DENY_OLD by " "$w/$k-1.log"; then
+          finding "check $c — $L case $k: the update did not say once that it replaced deny $SA_HOWTO_DENY_OLD ($n line(s))"
+        elif [[ "$k" == partial ]] && ! grep -F "▸ syntek-author: replaced in " "$w/$k-1.log" | grep -qF '(it already held '; then
+          finding "check $c — $L case $k: the line does not say which of the six the list already held"
+        fi ;;
+      allow|removed)
+        if [[ "$k" == allow ]]; then v="▸ syntek-author: kept deny $SA_HOWTO_DENY_OLD in .claude/settings.json, because an allow of yours opens how-to ($SUP_ALLOW)"
+        else v="▸ syntek-author: not added to .claude/settings.json, because you removed deny $SA_HOWTO_DENY_OLD"; fi
+        if ! cmp -s "$w/$k-0.json" "$w/$k-1.json"; then
+          finding "check $c — $L case $k: the update changed settings.json: $(sup_deny_judge "$w/$k-0.json" "$w/$k-1.json" "$k")"
+        elif [[ "$n" -ne 1 ]] || ! grep -qF "$v" "$w/$k-1.log"; then
+          finding "check $c — $L case $k: the update did not say once '${v:17:70}…' ($n line(s))"
+        fi ;;
+      present)
+        if ! cmp -s "$w/$k-0.json" "$w/$k-1.json"; then
+          finding "check $c — $L case $k: the update changed a settings.json that already held the six: $(sup_deny_judge "$w/$k-0.json" "$w/$k-1.json" "$k")"
+        elif [[ "$n" -ne 0 ]] || grep -qF '▸ syntek-author: added to .claude/settings.json' "$w/$k-1.log"; then
+          finding "check $c — $L case $k: the update spoke of the swap ($n line(s)) or added a rule, where the six were already there"
+        fi ;;
+      ignored)
+        n="$(grep -F 'add them by hand' "$w/$k-1.log" | grep -cF "deny $SA_HOWTO_DENY_OLD replaced by " || true)"
+        m="$(grep -F 'add them by hand' "$w/$k-2.log" | grep -cF "deny $SA_HOWTO_DENY_OLD replaced by " || true)"
+        if [[ "${SUP[$k.stat1]}|${SUP[$k.stat2]}" != "${SUP[$k.stat0]}|${SUP[$k.stat0]}" ]]; then
+          finding "check $c — $L case $k: an update changed the git-ignored settings.json (its bytes or mtime)"
+        elif [[ "$n" != 1 || "$m" != 1 ]]; then
+          finding "check $c — $L case $k: each update did not name the swap to make by hand in exactly one line (update, next: $n $m)"
+        fi
+        continue ;;
+    esac
+    [[ ${#FINDINGS[@]} -eq "$f0" ]] || continue   # the first update already failed the case
+    # The next update: settings.json as the first left it, the tree clean, nothing said, and no
+    # rule of the six added later.
+    if ! cmp -s "$w/$k-1.json" "$w/$k-2.json" || [[ -n "${SUP[$k.dirty]}" ]]; then
+      finding "check $c — $L case $k: the next update was no no-op ($(printf '%s\n' "${SUP[$k.dirty]}" | grep -c . || true) path(s) changed; settings.json $(cmp -s "$w/$k-1.json" "$w/$k-2.json" && echo kept || echo rewritten))"
+    elif [[ "$m" -ne 0 ]] || grep -qF '▸ syntek-author: added to .claude/settings.json' "$w/$k-2.log"; then
+      finding "check $c — $L case $k: the next update spoke of the swap again ($m line(s)) or added a rule"
+    fi
+  done
+}
+
+sup_self_test() { # $1 = scratch dir
+  local w k="$1/sup-kept"
+  run_sup_flow "$1"; w="$SUP_W"
+  st_baseline "a rule the data replaces, on its fixture: the swap, an allow that opens the folder, a removal, the six there already, some of them, an ignored settings.json"
+  mkdir -p "$k"
+  cp -p -- "$w/swap-1.json" "$k/swap"; dt_json "$w/swap-1.json" "d[\"permissions\"][\"deny\"].append(\"$SA_HOWTO_DENY_OLD\")"
+  probe "check 109 fires when the old rule survives the swap" "check 109 — [supersedes fixture] case swap: after the update, the deny list is"
+  cp -p -- "$k/swap" "$w/swap-1.json"
+  cp "$w/swap-1.log" "$k/swap-log"; sed -i '/^▸ syntek-author: replaced in /d' "$w/swap-1.log"
+  probe "check 109 fires when the swap is not said" "check 109 — [supersedes fixture] case swap: the update did not say once"
+  cp "$k/swap-log" "$w/swap-1.log"
+  grep '^▸ syntek-author: replaced in ' "$k/swap-log" >> "$w/swap-2.log"
+  probe "check 109 fires when the next update says the swap again" "check 109 — [supersedes fixture] case swap: the next update spoke of the swap again (1 line(s))"
+  sed -i '/^▸ syntek-author: replaced in /d' "$w/swap-2.log"
+  SUP[swap.dirty]=" M .claude/settings.json"
+  probe "check 109 fires when the next update changes a file" "check 109 — [supersedes fixture] case swap: the next update was no no-op (1 path(s) changed"
+  SUP[swap.dirty]=""
+  cp -p -- "$w/allow-1.json" "$k/allow"; cp -p -- "$w/swap-1.json" "$w/allow-1.json"
+  probe "check 110 fires when an allow that opens how-to does not stop the swap" "check 110 — [supersedes fixture] case allow: the update changed settings.json"
+  cp -p -- "$k/allow" "$w/allow-1.json"
+  cp -p -- "$w/allow-2.json" "$k/allow2"; dt_json "$w/allow-2.json" 'd["permissions"]["deny"].append("Edit(/how-to/docs/**)")'
+  probe "check 110 fires when a declined rule is added by the next update" "check 110 — [supersedes fixture] case allow: the next update was no no-op"
+  cp -p -- "$k/allow2" "$w/allow-2.json"
+  cp "$w/removed-1.log" "$k/removed-log"; sed -i '/because you removed/d' "$w/removed-1.log"
+  probe "check 111 fires when the owner's removal is not said" "check 111 — [supersedes fixture] case removed: the update did not say once"
+  cp "$k/removed-log" "$w/removed-1.log"
+  cp -p -- "$w/removed-1.json" "$k/removed"; dt_json "$w/removed-1.json" "d[\"permissions\"][\"deny\"] += \"$SA_HOWTO_DENY\".split()"
+  probe "check 111 fires when the six are added after the owner removed the old rule" "check 111 — [supersedes fixture] case removed: the update changed settings.json"
+  cp -p -- "$k/removed" "$w/removed-1.json"
+  grep '^▸ syntek-author: replaced in ' "$k/swap-log" >> "$w/present-1.log"
+  probe "check 112 fires when the six already there are swapped again" "check 112 — [supersedes fixture] case present: the update spoke of the swap (1 line(s))"
+  sed -i '/^▸ syntek-author: replaced in /d' "$w/present-1.log"
+  cp -p -- "$w/partial-1.json" "$k/partial"; dt_json "$w/partial-1.json" 'd["permissions"]["deny"].append(d["permissions"]["deny"][-1])'
+  probe "check 113 fires when a rule of the six is put in twice" "check 113 — [supersedes fixture] case partial: after the update, the deny list is"
+  cp -p -- "$k/partial" "$w/partial-1.json"
+  SUP[ignored.stat1]="x"
+  probe "check 114 fires when an update writes the git-ignored settings.json" "check 114 — [supersedes fixture] case ignored: an update changed the git-ignored settings.json"
+  SUP[ignored.stat1]="${SUP[ignored.stat0]}"
+  cp "$w/ignored-2.log" "$k/ignored2"; sed -i '/add them by hand/d' "$w/ignored-2.log"
+  probe "check 114 fires when the next update does not name the swap to make by hand" "check 114 — [supersedes fixture] case ignored: each update did not name the swap to make by hand in exactly one line (update, next: 1 0)"
+  cp "$k/ignored2" "$w/ignored-2.log"
+  SUP[allow.st]="update 1 "
+  probe "check 110 fires when a stage of its case fails" "check 110 — [supersedes fixture] case allow: a stage failed (update 1)"
+  SUP[allow.st]=""
+  SUP_RAN=false
 }
 
 run_checks() {
@@ -3774,6 +4262,8 @@ run_checks() {
   $DR_RAN && drive_checks
   $RT_RAN && rt_checks
   $HT_RAN && howto_checks
+  $RL_RAN && rel_checks
+  $SUP_RAN && sup_checks
   $OU_RAN && oldupdate_checks
   $OX_RAN && oldlink_checks
   return 0
@@ -4133,8 +4623,10 @@ self_test() {
   SM_RAN=false
 
   # Checks 60–85 and 103: the trees, logs and statuses of real updates across D50, D53 and D54.
+  sup_self_test "$tmp"
   dt_self_test "$tmp"
   ht_self_test "$tmp"
+  rl_self_test "$tmp"
   ou_self_test "$tmp"
   ox_self_test "$tmp"
   st_finish "an update that keeps its promises from one that breaks them"
@@ -4165,6 +4657,7 @@ for doc in ${DOC_TYPES//,/ }; do
   work="$(sa_mktemp)"
   MIG_RAN=false; SET_RAN=false; TRAP_RAN=false; CL_RAN=false; OL_RAN=false; RP_RAN=false; SH_RAN=false; SM_RAN=false
   MC_RAN=false; TD_RAN=false; DR_RAN=false; RT_RAN=false; HT_RAN=false; OU_RAN=false; OX_RAN=false
+  RL_RAN=false; SUP_RAN=false
   run_flow "$SA_ROOT" "$doc" "$work"
   tagged_once
   git -C "$TAGGED" rev-parse -q --verify "refs/tags/$TRAP_FROM" >/dev/null 2>&1 \
@@ -4185,12 +4678,16 @@ for doc in ${DOC_TYPES//,/ }; do
     cat "$work/rp-flow.log" >> "$work/flow.log" 2>/dev/null || true
     run_sm_flow "$RP_TPL" "$work"
     cat "$work/sm-flow.log" >> "$work/flow.log" 2>/dev/null || true
+    run_sup_flow "$work"
+    cat "$work/sup-flow.log" >> "$work/flow.log" 2>/dev/null || true
     run_mcp_flow "$TAGGED" "$work" "$doc"
     cat "$work/mc-flow.log" >> "$work/flow.log" 2>/dev/null || true
     run_roundtrip_flow "$TAGGED" "$work" "$doc"
     cat "$work/rt-flow.log" >> "$work/flow.log" 2>/dev/null || true
     run_howto_flow "$TAGGED" "$work" "$doc"
     cat "$work/ht-flow.log" >> "$work/flow.log" 2>/dev/null || true
+    run_rel_flow "$TAGGED" "$work" "$doc"
+    cat "$work/rl-flow.log" >> "$work/flow.log" 2>/dev/null || true
     run_oldupdate_flow "$SA_ROOT/migrations/family-update.py" "$work"
     [[ -z "$OU_SKIP" ]] || log "  · check 100 skipped: $OU_SKIP"
     run_oldlink_flow "$SA_ROOT/migrations/agents-outside-link.py" "$work"
@@ -4232,6 +4729,8 @@ for doc in ${DOC_TYPES//,/ }; do
     $OU_RAN && log "  ✓ $doc — the update script on Python ${OU[ver]}: update and baseline exit 0 with the loud line and the rerun uvx --python '>=$SA_PYTHON_MIN', the project untouched, --self-test refused"
     $OX_RAN && log "  ✓ $doc — the outside-link script on Python ${OX[ver]}: hold, and restore beside a held link, exit 0 with the loud message and the rerun uvx --python '>=$SA_PYTHON_MIN', nothing held or moved, --self-test refused"
     $HT_RAN && log "  ✓ $doc — the user guide from $HT_FROM: this template's files by the merge, the shared ones and the guard by the refresh, the guard's entry and the deny once each, a quiet second update; none of the shared files with the report off, until the next full update; the owner's own how-to files untouched and named, the owner's files at the guide's paths restored and listed, the conflicted one still unmerged; how-to as a link named and never written through; a later edit and a deletion restored, then quiet; how-to as a file stopped, recovered, renamed and updated"
+    $RL_RAN && log "  ✓ $doc — the project's own folders from $RL_FROM: the guide's one deny replaced by the six where it stood, said once; the pairs of the three folders added; the owner's files there untouched and named nowhere; a quiet second update; the owner's edited pairs kept and never restored by the next release"
+    $SUP_RAN && log "  ✓ $doc — a rule the data replaces, on its fixture: swapped in place and said once, then silent; kept and said once where an allow opens how-to, or where the owner removed it, the six never added; silent where the six are there; only the missing ones put in; an ignored settings.json never written, the swap named by hand"
     $DR_RAN && log "  ✓ $doc — Google Drive from $DT_FROM and $TRAP_FROM: google-drive and repo recorded, the owner's edit kept with the guard step merged, a second update a no-op; another provider, external and the settings trap delete .github/ and list the edit; external delivers the ignore files, untracks nothing and lists the owner's ignore file as a conflict; a sibling in both orders keeps repo; the migration lists the unmanaged workflow and the stale seed line"
     rm -rf "$work"
   else

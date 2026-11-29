@@ -22,9 +22,9 @@ and of a ledger entry, the first half of a ledger filename, the Unit column of
 `slug:` key is the short name without the number, and is never used in those places.
 
 **A workflow's slug** is its folder name after the number (`improve-your-draft` in
-`03-improve-your-draft`). A procedure in a layer's `workflows/local/` with a template workflow's
-slug overrides that workflow, whatever its number; give a new local procedure a slug no template
-workflow uses.
+`03-improve-your-draft`). A procedure in a layer's `workflows/local/` (or
+`how-to/workflows/local/`) with a template workflow's slug overrides that workflow, whatever its
+number; give a new local procedure a slug no template workflow uses.
 
 | Pattern | Example | Used for |
 |---|---|---|

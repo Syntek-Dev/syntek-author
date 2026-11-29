@@ -31,11 +31,11 @@ rules live beside it in `.claude/rules/syntek-author/`. This file is orientation
 <: endif :><: if DOC_TYPE != 'business' and INCLUDE_PROPOSAL :>├── proposal/               ← LAYER (production): <: if DOC_TYPE == 'theology' :>book proposal, endorsements, sample<: else :>query package, submissions, sample<: endif :>
 <: endif :><: if DOC_TYPE == 'fiction' :>├── world/                  ← LAYER (production): the story bible<: if DOC_TYPE == 'fiction' and INCLUDE_WORLDBUILDING :>: peoples, cultures, history<: endif :><: if DOC_TYPE == 'fiction' and INCLUDE_CONLANG :>, constructed languages<: endif :>
 <: endif :>├── standards/              ← SUPPORTING: style, method, risk, verification<: if INCLUDE_REFERENCES :>, referencing<: endif :><: if DOC_TYPE == 'business' :>, brand<: endif :>
-├── tooling/                ← SUPPORTING: the build and its scripts; project.mk holds this project's build settings
+├── tooling/                ← SUPPORTING: the build and its scripts; project.mk holds its build settings, local/ your scripts
 ├── handoffs/               ← session bridges from the handoff skill; pruned once resumed
 ├── learning/               ← the teach workspace; nothing here is the work
 ├── assets/                 ← images and other binaries the work uses
-├── how-to/                 ← the user guide: chapters, guides and procedures from the template (read-only)
+├── how-to/                 ← the user guide from the template (read-only, but src/project/ and workflows/local/, yours)
 ├── CONTEXT.md              ← this file
 ├── Makefile                ← the build entry point (make help)
 ├── README.md               ← the human-facing overview
@@ -60,10 +60,10 @@ rules live beside it in `.claude/rules/syntek-author/`. This file is orientation
   `<%CONTENT_LAYER%>/`; the unit is a <%UNIT_NOUN%>.**<: if DOC_TYPE == 'business' :> Its documents sit in one folder per family,
   `library/src/<family>/`, for the families chosen when the project was generated.<: endif :>
 - **Supporting layers** — `standards/` (the rules the prose answers to) and `tooling/` (the
-  build). Flat, consulted rather than produced inside.
+  build, with `local/` for your scripts). Flat, consulted rather than produced inside.
 - **Working folders** — `handoffs/`, `learning/` and `assets/`, outside every build.
 - **The user guide** — `how-to/`, the template's chapters, guides and procedures; read it, never
-  edit it: every update puts it back.
+  edit it (every update puts it back), but keep your own in `src/project/` and `workflows/local/`.
 - **Generated output** — `build/` appears the first time `make` builds anything. It is git-ignored
   and never edited by hand.
 - **Settings files** — `.claude/rules/syntek-author/00-project.md` (the brief's settings, paths,

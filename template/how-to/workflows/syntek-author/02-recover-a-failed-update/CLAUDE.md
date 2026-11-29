@@ -38,8 +38,8 @@ delivers what an update that never stopped delivers.
 - **Renaming `how-to` is the author's call**, and never touches anything inside it.
 - **A session reruns the update only in the `--defaults` form** step 6 gives, on the author's
   word: the other form needs a terminal, and without one it can leave an `.agents` link held.
-- **Never edit under `how-to/`**: the update run again puts the guide back
-  (`.claude/rules/syntek-author/06-global-rules.md` Section 3).
+- **Never edit under `how-to/`** outside its two project folders: the update run again puts the
+  guide back (`.claude/rules/syntek-author/06-global-rules.md` Section 3).
 
 ## Output & naming
 

@@ -720,7 +720,9 @@ dataroot_report() { # $1 = moving or additive
 # how-to only in letter case; the repository's own files at the guide's paths, which the copy
 # keeps (a shared file, never written over) or replaces (this template's own, moving) and the
 # first update restores; and its other files under how-to/, which no template ships and which
-# from v0.6.0 the rules call the templates' read-only guide (git-listed, D42).
+# from v0.6.0 the rules call the templates' read-only guide (git-listed, D42). The owner's two
+# folders of the guide, how-to/src/project/ and how-to/workflows/local/ (D62), are never
+# named: their files, the pair the copy writes there included, are the repository's own.
 howto_report() { # $1 = moving or additive
   local p v e f name n=0
   local -a shared=() own=() sibs=() listed=()
@@ -728,7 +730,11 @@ howto_report() { # $1 = moving or additive
   [ -d "$TEMPLATE_DIR/how-to" ] || return 0
   while IFS= read -r p; do
     shipped[$p]=1
-    case "$p" in */syntek-author/*) own+=("$p") ;; *) shared+=("$p") ;; esac
+    case "$p" in
+      how-to/src/project/* | how-to/workflows/local/*) ;;
+      */syntek-author/*) own+=("$p") ;;
+      *) shared+=("$p") ;;
+    esac
   done < <(cd "$TEMPLATE_DIR" && find how-to -type f | LC_ALL=C sort)
   heading "The user guide — how-to/, read-only in every project (DESIGN.md D56)"
   if [ -L how-to ]; then
@@ -775,10 +781,11 @@ howto_report() { # $1 = moving or additive
     fi
     for p in "${listed[@]}"; do
       [ -z "${shipped[$p]:-}" ] || continue
+      case "${p,,}" in how-to/src/project/* | how-to/workflows/local/*) continue ;; esac
       for f in "${sibs[@]}"; do
         case "$p" in "$f"*) continue 2 ;; esac
       done
-      note "$p belongs to no template: from v0.6.0 how-to/ is the templates' read-only guide. Move it first: a guide to a layer's docs/project/, a procedure to its workflows/local/"
+      note "$p belongs to no template: from v0.6.0 how-to/ is the templates' read-only guide. Move it first: a guide to a layer's docs/project/, a procedure to its workflows/local/, or a chapter of your own to how-to/src/project/ and a procedure to how-to/workflows/local/, the two folders of the guide that are yours"
       n=$((n + 1))
     done
   fi

@@ -27,7 +27,8 @@ every client. Nothing here adds a rule; it says how to reach the rules that alre
 4. Read `.claude/MEMORY.md`, then the `CONTEXT.md` and `CLAUDE.md` of the folder you are about
    to work in, in that order. A folder's `CLAUDE.md` opens with `@./CONTEXT.md`: read that file
    too. Follow its routing to project guides (`docs/project/`) and local workflows
-   (`workflows/local/`) before the template's.
+   (`workflows/local/`) before the template's; in the guide, `how-to/workflows/local/` comes
+   before a template's folder, and `how-to/src/project/` holds the project's own chapters.
 5. Before following a skill, read its `SKILL.md` and the one mode file beside it, if any.
    Discover only the skills present in this project: the variant and the options decide which
    ship.
@@ -120,13 +121,16 @@ anything that decides meaning; when in doubt, the work is substantive.
   says when each is used and what each refusal means; never work round one. Where one of these
   scripts warns that it did not run because Python is older than 3.14, tell the author at once,
   in its words, and ask them to upgrade to Python 3.14.
-- **The user guide is read-only.** Claude Code denies edits under `how-to/`, and its guide
-  guard (`.claude/hooks/how-to-read-only.sh`, a `PreToolUse` hook) refuses them; no other
-  client runs the guard, and OpenCode holds the deny only once the permissions script's
-  `--write` adds it. Never edit, write, move or delete anything under `how-to/`, except through
-  a template's update, its recovery and the commands an update report prints for a file there:
-  every update puts the guide's files back. A departure goes in
-  `.claude/rules/syntek-author/00-project.md` `## Overrides` or `## Workflow aliases`.
+- **The user guide is read-only**, but for the project's own `how-to/src/project/` and
+  `how-to/workflows/local/`. Claude Code denies edits to the rest, and its guide guard
+  (`.claude/hooks/how-to-read-only.sh`, a `PreToolUse` hook) refuses them; no other client runs
+  the guard. OpenCode's `opencode.json` denies edits under `how-to/` and asks before one in the
+  two project folders (an older file lacks the asks:
+  `how-to/src/TEMPLATE-GUIDE/agent-clients-and-mcp.md` says how to add them). Never edit, write,
+  move or delete anything else under `how-to/`, except through a template's update, its
+  recovery and the commands an update report prints for a file there: every update puts the
+  guide's files back. A departure goes in `.claude/rules/syntek-author/00-project.md`
+  `## Overrides`, or in a same-slug procedure in `how-to/workflows/local/`.
 - **Permission is not approval.** A client that lets you edit or run a command has not given the
   author's approval. Promotion, standards changes and anything the rules reserve to the author
   still need the author's explicit word.
@@ -193,7 +197,8 @@ anything that decides meaning; when in doubt, the work is substantive.
 The template's user guide is in `how-to/`: its chapters in
 `how-to/src/TEMPLATE-GUIDE/syntek-author/`, its guides in `how-to/docs/syntek-author/` and its
 procedures in `how-to/workflows/syntek-author/`. Read them; never edit them. A companion
-template's guide sits beside it, in folders named for that template.
+template's guide sits beside it, in folders named for that template. The project's own chapters
+and procedures sit in `how-to/src/project/` and `how-to/workflows/local/`, the owner's.
 
 ## Another template in this project
 

@@ -57,8 +57,9 @@ which is which.
   `"outputStyle": "Concise"` (Claude Code's built-in Concise style; a release older than 2.1.237
   uses Default), the
   `UserPromptSubmit` window hook, the `PreCompact` hook and its `SessionStart` note after a
-  `/compact`, the `PreToolUse` data-root guard and guide guard, a short allow and deny list
-  (`how-to/` among it), and the asks before the shipped MCP servers' browser and writing tools.
+  `/compact`, the `PreToolUse` data-root guard and guide guard, a short allow and deny list (the
+  user guide's template files among it), and the asks before the shipped MCP servers' browser and
+  writing tools.
   It is committed and shared; personal overrides (such as `CLAUDE_CONTEXT_WINDOW` under `"env"`,
   for a larger window, or another output style, which `/output-style` and `/config` write there)
   belong in `settings.local.json`, which wins. A copy over an existing file, and every update, may

@@ -38,7 +38,8 @@
 #                            never a copy.
 #                         7. No workflow folder DESIGN.md Section 4.4 does not number, and no
 #                            how-to procedure (how-to/workflows/<template>/NN-*) Section 4.5
-#                            does not number (D56).
+#                            does not number (D56); how-to/workflows/local/ is the project's own
+#                            and never read (D62).
 #                         8. No template-only or retired path (copier.yml, DESIGN.md, adopt/,
 #                            .github/scripts/, .claude/agents/, .claude/commands/ …).
 #                         9. No template delimiter survives rendering.
@@ -65,7 +66,10 @@
 #                            and limit.context an integer — sets compaction.auto false, and
 #                            denies edits to *.pdf, build/*, how-to/* (D56) and
 #                            typeset/src/units/.base/* with no rule after its denies (the last
-#                            match wins). Every MCP file declares
+#                            match wins) but D62's edit asks for how-to/src/project/* and
+#                            how-to/workflows/local/*, which follow the how-to/* deny at once
+#                            and come before the denies of how-to/docs/* and
+#                            how-to/src/TEMPLATE-GUIDE/*, which it also requires. Every MCP file declares
 #                            exactly the two D54 servers, each with .mcp.json's command,
 #                            arguments and blank keys (OpenCode's command list and environment
 #                            read as the same), and no file carries a credential: a key named
@@ -138,7 +142,9 @@
 #                        23. The guide guard in the render (D56), the first problem of: the
 #                            seed .claude/settings.json wires exactly one PreToolUse entry whose
 #                            command names .claude/hooks/how-to-read-only.sh; its
-#                            permissions.deny holds Edit(/how-to/**); the guard script, where it
+#                            permissions.deny holds D62's six guide denies (_common.sh
+#                            SA_HOWTO_DENY); it holds the old Edit(/how-to/**), which would shut
+#                            the project's own how-to folders; the guard script, where it
 #                            ships (its absence is check 6's), is executable. Without the entry
 #                            or the bit, nothing stops a session's file tools in the read-only
 #                            guide but the deny, which a session started in a subfolder escapes.
@@ -313,7 +319,8 @@ run_checks() {
   # The user guide's procedures (D56): numbered from 01 in each template's own folder.
   while IFS= read -r rel; do
     [[ -n "${wf_known[$rel]:-}" ]] || finding "check 7 — $rel/ is a how-to procedure DESIGN.md Section 4.5 does not number"
-  done < <(cd "$TREE" && find . -mindepth 4 -maxdepth 4 -type d -path './how-to/workflows/*/[0-9][0-9]-*' | sed 's#^\./##' | sort)
+  # how-to/workflows/local/ is the project's own (D62): its procedures are numbered by the owner.
+  done < <(cd "$TREE" && find . -mindepth 4 -maxdepth 4 -type d -path './how-to/workflows/*/[0-9][0-9]-*' -not -path './how-to/workflows/local/*' | sed 's#^\./##' | sort)
 
   # ── 8. Template-only and retired paths ──────────────────────────────────────
   for p in $SA_NEVER; do
@@ -357,12 +364,15 @@ run_checks() {
   if [[ -n "${A_CLIENTS// /}" ]]; then
     while IFS= read -r hits; do
       [[ -n "$hits" ]] && finding "check 12 — $hits"
-    done < <(python3 - "$TREE" "$TREE/$SA_ANSWERS_FILE" "$A_CLIENTS" "$SA_MCP_SHARED" "$SA_CRG_BLANK_KEYS" <<'PY'
+    done < <(python3 - "$TREE" "$TREE/$SA_ANSWERS_FILE" "$A_CLIENTS" "$SA_MCP_SHARED" "$SA_CRG_BLANK_KEYS" "$SA_HOWTO_LOCAL" <<'PY'
 import json, re, sys, tomllib
 tree, answers, clients = sys.argv[1], sys.argv[2], sys.argv[3].split()
 SHARED, BLANK = sys.argv[4], sys.argv[5].split()
 LOCAL = ("llama-cpp", "ollama", "vllm", "lmstudio", "openai-compatible")
-DENIES = ("*.pdf", "build/*", "how-to/*", "typeset/src/units/.base/*")
+DENIES = ("*.pdf", "build/*", "how-to/*", "how-to/docs/*", "how-to/src/TEMPLATE-GUIDE/*", "typeset/src/units/.base/*")
+# D62: the project's own how-to folders, opened again by an edit ask straight after the how-to/*
+# deny (OpenCode's last match wins), the one rule that may follow a deny.
+LOCAL_ASKS = [{"action": "edit", "resource": f"{d}/*", "effect": "ask"} for d in sys.argv[6].split()]
 # The two D54 servers as .mcp.json declares them: command, arguments, and the names of the blank
 # keys (their values are the credential test's).
 def shape(command, args, env):
@@ -490,8 +500,11 @@ if "opencode" in clients:
         denied = {(r.get("action"), r.get("resource")) for r in rules if r.get("effect") == "deny"}
         for res in DENIES:
             if ("edit", res) not in denied: print(f"opencode.json does not deny edits to {res}")
+        howto = next((i for i, r in enumerate(rules) if r == {"action": "edit", "resource": "how-to/*", "effect": "deny"}), None)
+        if howto is not None and rules[howto + 1:howto + 1 + len(LOCAL_ASKS)] != LOCAL_ASKS:
+            print(f"opencode.json does not follow its how-to/* edit deny at once with {json.dumps(LOCAL_ASKS)} — the project's own how-to folders stay shut (D62)")
         first = next((i for i, r in enumerate(rules) if r.get("effect") == "deny"), len(rules))
-        if any(r.get("effect") != "deny" for r in rules[first:]):
+        if any(r.get("effect") != "deny" and r not in LOCAL_ASKS for r in rules[first:]):
             print("opencode.json has a rule after its denies — the last match wins, so it can override them")
         servers("opencode.json", (d.get("mcp") or {}).get("servers"), opencode=True)
         keyless("opencode.json", d)
@@ -809,9 +822,9 @@ PY
 
   # ── 23. The guide guard in the render (D56) ─────────────────────────────────
   if [[ -f "$TREE/.claude/settings.json" ]]; then
-    hits="$(python3 - "$TREE/.claude/settings.json" "$SA_HOWTO_GUARD" "$SA_HOWTO_DENY" <<'PY'
+    hits="$(python3 - "$TREE/.claude/settings.json" "$SA_HOWTO_GUARD" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'PY'
 import json, sys
-path, script, deny = sys.argv[1:4]
+path, script, deny, old = sys.argv[1:5]
 try:
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
@@ -824,8 +837,10 @@ n = sum(1 for e in pre if isinstance(e, dict) and isinstance(e.get("hooks"), lis
 perms = data.get("permissions") if isinstance(data, dict) and isinstance(data.get("permissions"), dict) else {}
 if n != 1:
     print(f".claude/settings.json wires the guide guard ({script}) in {n} PreToolUse entries — the seed wires it once")
-elif deny not in (perms.get("deny") or []):
-    print(f".claude/settings.json does not deny {deny} — the user guide is read-only (D56)")
+elif missing := [r for r in deny.split() if r not in (perms.get("deny") or [])]:
+    print(f".claude/settings.json does not deny {' '.join(missing)} — the user guide is read-only (D56, D62's six denies)")
+elif old in (perms.get("deny") or []):
+    print(f".claude/settings.json still denies {old} — a deny always wins, so it shuts the project's own how-to folders (D62)")
 PY
 )"
     if [[ -n "$hits" ]]; then
@@ -1103,7 +1118,7 @@ build_tree() { # $1 = dir — every path the catalogue says the current answers 
  "compaction": {"auto": false},
  "mcp": {"servers": ${oc}},
  "permissions": [{"action": "edit", "resource": "*.pdf", "effect": "deny"}, {"action": "edit", "resource": "build/*", "effect": "deny"},
-                 {"action": "edit", "resource": "how-to/*", "effect": "deny"}, {"action": "edit", "resource": "typeset/src/units/.base/*", "effect": "deny"}]}
+                 {"action": "edit", "resource": "how-to/*", "effect": "deny"}, {"action": "edit", "resource": "how-to/src/project/*", "effect": "ask"}, {"action": "edit", "resource": "how-to/workflows/local/*", "effect": "ask"}, {"action": "edit", "resource": "how-to/docs/*", "effect": "deny"}, {"action": "edit", "resource": "how-to/src/TEMPLATE-GUIDE/*", "effect": "deny"}, {"action": "edit", "resource": "typeset/src/units/.base/*", "effect": "deny"}]}
 JSON
   fi
   # The permissions script and the data-root resolver (always ship): stand-ins that exit as
@@ -1118,8 +1133,8 @@ JSON
   printf '{\n  "format": 1,\n  "folders": [\n    {"path": "library/src", "kind": "docs"},\n    {"path": "research/src"},\n    {"path": "proposal/src"},\n    {"path": "assets", "warn_over_kib": 1024},\n    {"path": "world/src"}\n  ]\n}\n' \
     > "$t/$SA_DATAROOT_MAP"
   # The seed settings.json: the data-root guard, once (check 20), then the guide guard, and the
-  # guide's deny (check 23); the guard script at mode 755.
-  python3 -c 'import json, sys; print(json.dumps({"hooks": {"PreToolUse": [{"matcher": sys.argv[1], "hooks": [{"type": "command", "command": sys.argv[2], "timeout": 10}]}, {"matcher": sys.argv[3], "hooks": [{"type": "command", "command": sys.argv[4], "timeout": 10}]}]}, "permissions": {"deny": ["Edit(build/**)", sys.argv[5]]}}, indent=2))' \
+  # guide's six denies (check 23, D62); the guard script at mode 755.
+  python3 -c 'import json, sys; print(json.dumps({"hooks": {"PreToolUse": [{"matcher": sys.argv[1], "hooks": [{"type": "command", "command": sys.argv[2], "timeout": 10}]}, {"matcher": sys.argv[3], "hooks": [{"type": "command", "command": sys.argv[4], "timeout": 10}]}]}, "permissions": {"deny": ["Edit(build/**)", *sys.argv[5].split()]}}, indent=2))' \
     "$SA_GUARD_MATCHER" "$SA_GUARD_CMD" "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" > "$t/.claude/settings.json"
   chmod +x "$t/$SA_HOWTO_GUARD"
   if gate_true drive; then
@@ -1219,6 +1234,9 @@ self_test() {
   mkdir -p "$TREE/how-to/workflows/syntek-author/05-invent-a-procedure"
   probe "check 7 fires on a how-to procedure DESIGN.md does not number" "check 7 — how-to/workflows/syntek-author/05-invent-a-procedure/ is a how-to procedure"
   rmdir "$TREE/how-to/workflows/syntek-author/05-invent-a-procedure"
+  mkdir -p "$TREE/how-to/workflows/local/01-mine"
+  probe_clean "check 7 leaves the owner's own procedure in how-to/workflows/local/ alone (D62)"
+  rmdir "$TREE/how-to/workflows/local/01-mine"
   printf 'x\n' > "$TREE/how-to/src/TEMPLATE-GUIDE/syntek-author/15-a-novel.md"
   probe "check 6 fires when another variant's chapter of the user guide ships" "check 6 — how-to/src/TEMPLATE-GUIDE/syntek-author/15-a-novel.md leaked"
   rm -f "$TREE/how-to/src/TEMPLATE-GUIDE/syntek-author/15-a-novel.md"
@@ -1290,6 +1308,11 @@ self_test() {
   sed -i 's#"effect": "deny"}]}#"effect": "deny"}, {"action": "edit", "resource": "*", "effect": "allow"}]}#' "$TREE/opencode.json"
   probe "check 12 fires on a rule after the denies" "check 12 — opencode.json has a rule after its denies"
   cp "$tmp/oc" "$TREE/opencode.json"
+  sed -i 's#, {"action": "edit", "resource": "how-to/src/project/\*", "effect": "ask"}##' "$TREE/opencode.json"
+  probe "check 12 fires when opencode.json shuts the project's own how-to folder" "check 12 — opencode.json does not follow its how-to/* edit deny at once with"
+  cp "$tmp/oc" "$TREE/opencode.json"; sed -i 's#"resource": "how-to/docs/\*"#"resource": "how-to/docs/**"#' "$TREE/opencode.json"
+  probe "check 12 fires when opencode.json lacks the how-to/docs/* deny" "check 12 — opencode.json does not deny edits to how-to/docs/*"
+  cp "$tmp/oc" "$TREE/opencode.json"
   sed -i 's#"GOOGLE_API_KEY": ""#"GOOGLE_API_KEY": "example"#' "$TREE/opencode.json"
   probe "check 12 fires when a blank key carries a value" "check 12 — opencode.json carries a credential key (GOOGLE_API_KEY with a value)"
   cp "$tmp/oc" "$TREE/opencode.json"
@@ -1298,7 +1321,7 @@ self_test() {
   cp "$tmp/oc" "$TREE/opencode.json"
   cp "$TREE/$SA_ANSWERS_FILE" "$tmp/answers"
   sed -i 's/^OPENCODE_PROVIDER: ollama$/OPENCODE_PROVIDER: user/' "$TREE/$SA_ANSWERS_FILE"
-  printf '{"$schema": "https://opencode.ai/config.json", "compaction": {"auto": false}, "mcp": {"servers": %s},\n "permissions": [{"action": "edit", "resource": "*.pdf", "effect": "deny"}, {"action": "edit", "resource": "build/*", "effect": "deny"}, {"action": "edit", "resource": "how-to/*", "effect": "deny"}, {"action": "edit", "resource": "typeset/src/units/.base/*", "effect": "deny"}]}\n' "$oc" \
+  printf '{"$schema": "https://opencode.ai/config.json", "compaction": {"auto": false}, "mcp": {"servers": %s},\n "permissions": [{"action": "edit", "resource": "*.pdf", "effect": "deny"}, {"action": "edit", "resource": "build/*", "effect": "deny"}, {"action": "edit", "resource": "how-to/*", "effect": "deny"}, {"action": "edit", "resource": "how-to/src/project/*", "effect": "ask"}, {"action": "edit", "resource": "how-to/workflows/local/*", "effect": "ask"}, {"action": "edit", "resource": "how-to/docs/*", "effect": "deny"}, {"action": "edit", "resource": "how-to/src/TEMPLATE-GUIDE/*", "effect": "deny"}, {"action": "edit", "resource": "typeset/src/units/.base/*", "effect": "deny"}]}\n' "$oc" \
     > "$TREE/opencode.json"
   probe_clean "check 12 holds the user provider's opencode.json, which declares the MCP servers"
   cp "$tmp/answers" "$TREE/$SA_ANSWERS_FILE"; cp "$tmp/oc" "$TREE/opencode.json"
@@ -1395,8 +1418,9 @@ self_test() {
   python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); d["hooks"]["PreToolUse"].pop(); json.dump(d, open(sys.argv[1], "w"))' "$TREE/.claude/settings.json"
   probe "check 23 fires when the seed does not wire the guide guard" "check 23 — .claude/settings.json wires the guide guard ($SA_HOWTO_GUARD) in 0 PreToolUse entries"
   cp "$tmp/seed" "$TREE/.claude/settings.json"
-  python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); d["permissions"]["deny"].remove(sys.argv[2]); json.dump(d, open(sys.argv[1], "w"))' "$TREE/.claude/settings.json" "$SA_HOWTO_DENY"
-  probe "check 23 fires when the seed does not deny the guide" "check 23 — .claude/settings.json does not deny $SA_HOWTO_DENY"
+  python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); d["permissions"]["deny"].remove(sys.argv[2].split()[1]); json.dump(d, open(sys.argv[1], "w"))' "$TREE/.claude/settings.json" "$SA_HOWTO_DENY"
+  _sv_d2="$(printf '%s' "$SA_HOWTO_DENY" | cut -d' ' -f2)"
+  probe "check 23 fires when the seed lacks one of the guide's six denies" "check 23 — .claude/settings.json does not deny $_sv_d2 — the user guide is read-only"
   cp "$tmp/seed" "$TREE/.claude/settings.json"
   cp "$TREE/research/src/.gitignore" "$tmp/ig"
   sed -i '/^\*\.\[wW\]\[aA\]\[vV\]$/d' "$TREE/research/src/.gitignore"

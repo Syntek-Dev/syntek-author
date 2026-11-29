@@ -31,7 +31,10 @@
 #                    five container pairs of how-to/ and its three shared chapters, copy-only
 #                    and refreshed exactly as D51's files, and the guide guard
 #                    (.claude/hooks/how-to-read-only.sh) to the working practice; each
-#                    template's own how-to files sit only under folders named for it.
+#                    template's own how-to files sit only under folders named for it. D62
+#                    adds the pairs of the project's own folders, how-to/src/project/ and
+#                    how-to/workflows/local/, refreshed but never restored, and the six
+#                    guide denies with the supersedes entry that swaps them for the old one.
 #
 #                    So the shared files must also be neutral: a shared file may use only the
 #                    seven shared question keys, and may name no syntek-author path (it says
@@ -99,7 +102,9 @@
 #                     15. The refresh set (D51, D56): migrations/family-refresh.json is format
 #                         1 for syntek-author and refreshes exactly the shared skills, hooks
 #                         (the guide guard among them), handoffs files and D56's shared how-to
-#                         files; each has an anchored _skip_if_exists line and an _exclude line
+#                         files (D62's two local pairs among them), plus this template's own
+#                         refreshed files (_common.sh SA_OWN_REFRESH, the tooling/local/ pair,
+#                         never in the manifest); each shared one has an anchored _skip_if_exists line and an _exclude line
 #                         gated on the update, file by file, and no such line names a folder
 #                         above it; each hook is executable; each settings hook entry runs a
 #                         hook of the set. With --sibling, each shared how-to file the sibling
@@ -133,7 +138,7 @@
 #                         asks exactly the eight MCP asks, in order, and denies
 #                         embed_graph_tool; family-refresh.json lists the same; Gemini CLI's
 #                         confirmationRequired, OpenCode's asks (before every deny, with the
-#                         deny) and Codex's prompt tables follow the one order. Nothing removes
+#                         deny; D62's two edit asks are check 30's) and Codex's prompt tables follow the one order. Nothing removes
 #                         a prompt for either server: no mcp__ allow rule, no Gemini trust, no
 #                         Codex default_tools_approval_mode or approval_mode other than
 #                         "prompt", and no enableAllProjectMcpServers, enabledMcpjsonServers or
@@ -205,7 +210,10 @@
 #                         shared how-to file or lies under one of this template's own folders
 #                         (how-to/docs/, how-to/src/TEMPLATE-GUIDE/ and how-to/workflows/, each
 #                         with syntek-author/); no folder directly inside those three has
-#                         another name (a MEDIA-* name there is check 16's). With --sibling,
+#                         another name (a MEDIA-* name there is check 16's) but
+#                         how-to/workflows/local/ (D62); in the project's own folders
+#                         (how-to/src/project/, how-to/workflows/local/) a template ships only
+#                         the shared pair. With --sibling,
 #                         the sibling ships no how-to path outside the shared set and its own
 #                         folders, and none under a syntek-author/ folder. The first problem
 #                         per path; a file under a folder already reported is not reported
@@ -214,11 +222,17 @@
 #                         "restore" is not exactly ["how-to"]; the guide guard is not in the
 #                         shared set; family-refresh.json wires no settings.hooks.PreToolUse
 #                         entry running the guard's script; family-refresh.json's
-#                         settings.permissions.deny lacks the guide's Edit(/how-to/**), so an
-#                         existing project would never be offered it; template/opencode.json
-#                         (its gates removed) lacks exactly one top-level permissions entry
-#                         {"action": "edit", "resource": "how-to/*", "effect": "deny"} after
-#                         every ask.
+#                         settings.permissions.deny lacks D62's six guide denies, together and
+#                         in order, so an existing project would never be offered them; it
+#                         still lists the old Edit(/how-to/**), which would shut the project's
+#                         own folders; its settings.supersedes is not exactly the one entry
+#                         {"key": "permissions.deny", "old": "Edit(/how-to/**)", "new": [the
+#                         six]} (with --sibling, the sibling's too, where it has one);
+#                         template/opencode.json (its gates removed) lacks exactly one
+#                         top-level permissions entry {"action": "edit", "resource":
+#                         "how-to/*", "effect": "deny"} after every other ask, followed at once
+#                         by an edit ask for how-to/src/project/* and how-to/workflows/local/*
+#                         and the edit denies how-to/docs/* and how-to/src/TEMPLATE-GUIDE/*.
 #                     31. With --sibling only (D57): the sibling's template/ ships no path under
 #                         learning/, the one layer where each template's teaching skill keeps
 #                         its own topics apart, whose pair only syntek-author ships; a second
@@ -361,7 +375,8 @@ fs_py() {
   FS_BEGIN="$FS_BEGIN" FS_END="$FS_END" FS_MIG_BEGIN="$FS_MIG_BEGIN" FS_MIG_END="$FS_MIG_END" \
   FS_UPD_BEGIN="$FS_UPD_BEGIN" FS_UPD_END="$FS_UPD_END" FS_REFRESH="$SA_SHARED_REFRESH" \
   FS_HOWTO="$SA_SHARED_HOWTO" FS_HOWTO_OWN="$SA_HOWTO_OWN" FS_RESTORE_DIRS="$SA_RESTORE_DIRS" \
-  FS_HOWTO_GUARD="$SA_HOWTO_GUARD" FS_HOWTO_DENY="$SA_HOWTO_DENY" FS_SKILL_NAMES="$(awk 'NF { print $1 }' <<< "$SA_SKILLS" | tr '\n' ' ')" \
+  FS_HOWTO_GUARD="$SA_HOWTO_GUARD" FS_HOWTO_DENY="$SA_HOWTO_DENY" FS_HOWTO_DENY_OLD="$SA_HOWTO_DENY_OLD" \
+  FS_HOWTO_LOCAL="$SA_HOWTO_LOCAL" FS_OWN_REFRESH="$SA_OWN_REFRESH" FS_SKILL_NAMES="$(awk 'NF { print $1 }' <<< "$SA_SKILLS" | tr '\n' ' ')" \
   FS_RULES_SOURCE="$FS_RULES_SOURCE" FS_RULES_DEST="$FS_RULES_DEST" \
   FS_RULES_BEGIN="$FS_RULES_BEGIN" FS_RULES_END="$FS_RULES_END" \
   FS_MCP_KEYPATHS="$FS_MCP_KEYPATHS" FS_MCP_FILES="$SA_MCP_FILES" FS_MCP_SERVERS="$SA_MCP_SERVERS" \
@@ -401,7 +416,22 @@ HOWTO = E["FS_HOWTO"].split()
 HOWTO_OWN = E["FS_HOWTO_OWN"].split()
 RESTORE_DIRS = E["FS_RESTORE_DIRS"].split()
 HOWTO_GUARD = E["FS_HOWTO_GUARD"]
-HOWTO_DENY = E["FS_HOWTO_DENY"]
+# D62: the six guide denies, in order, the rule they replace, and the one supersedes entry
+# family-refresh.json must hold for them; the project's own how-to folders; this template's own
+# refreshed files (the tooling/local/ pair), refreshed but never family-shared.
+HOWTO_DENY = E["FS_HOWTO_DENY"].split()
+HOWTO_DENY_OLD = E["FS_HOWTO_DENY_OLD"]
+SUPERSEDES = [{"key": "permissions.deny", "old": HOWTO_DENY_OLD, "new": HOWTO_DENY}]
+HOWTO_LOCAL = E["FS_HOWTO_LOCAL"].split()
+OWN_REFRESH = E["FS_OWN_REFRESH"].split()
+# opencode.json's how-to entries (D62), in this order and adjacent: the hand-held how-to/* deny,
+# an edit ask for each of the project's own folders (OpenCode's last match wins), then the two
+# denies the permissions script derives from the seed's Edit(/how-to/docs/**) and
+# Edit(/how-to/src/TEMPLATE-GUIDE/**).
+OC_HOWTO = ([{"action": "edit", "resource": "how-to/*", "effect": "deny"}]
+            + [{"action": "edit", "resource": f"{d}/*", "effect": "ask"} for d in HOWTO_LOCAL]
+            + [{"action": "edit", "resource": r, "effect": "deny"} for r in ("how-to/docs/*", "how-to/src/TEMPLATE-GUIDE/*")])
+OC_HOWTO_ASKS = [x for x in OC_HOWTO if x["effect"] == "ask"]
 UPDATE = "migrations/family-update.py"
 RUNPY = '"<% _copier_python %>" "<% _copier_conf.src_path %>/'
 UPDATE_ARGS = ' --src "<% _copier_conf.src_path %>" --to <% _copier_conf.vcs_ref_hash %> --answers "<% _copier_conf.answers_file %>"'
@@ -735,8 +765,8 @@ if clines:
     if isinstance(rd, dict):
         if rd.get("format") != 1 or rd.get("template") != OWNER:
             finding(15, f"{REFRESH_DATA} must hold format 1 and template {OWNER}")
-        if sorted(rd.get("refresh") or []) != sorted(REFRESH):
-            finding(15, f"{REFRESH_DATA} refreshes {sorted(set(rd.get('refresh') or []) ^ set(REFRESH))} differently from the shared set")
+        if sorted(rd.get("refresh") or []) != sorted(REFRESH + OWN_REFRESH):
+            finding(15, f"{REFRESH_DATA} refreshes {sorted(set(rd.get('refresh') or []) ^ set(REFRESH + OWN_REFRESH))} differently from the shared set and this template's own refreshed files")
         hooks = (rd.get("settings") or {}).get("hooks") or {}
         for event, entries in hooks.items():
             for e in entries if isinstance(entries, list) else []:
@@ -953,7 +983,9 @@ if isinstance(g, dict):
         note(21, "template/.gemini/settings.json", f"tools.allowed holds {allowed}, which removes a prompt")
 o = parsed.get("opencode.json")
 if isinstance(o, dict):
-    perms = [p for p in o.get("permissions") or [] if isinstance(p, dict)]
+    # D62's two edit asks for the project's own how-to folders follow the how-to/* deny on
+    # purpose (the last match wins); check 30 judges them, so they are not MCP asks here.
+    perms = [p for p in o.get("permissions") or [] if isinstance(p, dict) and p not in OC_HOWTO_ASKS]
     asks = [i for i, p in enumerate(perms) if p.get("effect") == "ask"]
     denies = [i for i, p in enumerate(perms) if p.get("effect") == "deny"]
     if [perms[i].get("action") for i in asks] != derived["opencode"] or any(perms[i].get("resource") != "*" for i in asks):
@@ -1468,13 +1500,18 @@ def namespace(base, owner, label, sib_mode=False):
             bad.append(rel)
             continue
         if is_dir:
+            if rel in HOWTO_LOCAL:
+                continue   # D62: the project's own folder, which every family template ships
             if parent in NS_PARENTS and name != owner:
                 finding(29, f"{label}{rel} is a folder named for another template, or for none; {who} ships its own how-to files only under {owner}/ there")
                 bad.append(rel)
             continue
         if SIB_MODE.match(name) and not sib_mode:
             continue
-        if rel not in HOWTO and not any(rel.startswith(o + "/") for o in own):
+        local = next((d for d in HOWTO_LOCAL if rel.startswith(d + "/")), None)
+        if local and rel not in HOWTO:
+            finding(29, f"{label}{rel} lies in the project's own folder {local}/, where a template ships only the CONTEXT.md and CLAUDE.md pair; everything else there is the owner's")
+        elif rel not in HOWTO and not any(rel.startswith(o + "/") for o in own):
             finding(29, f"{label}{rel} is neither a shared how-to file nor under {who}'s own folders ({', '.join(o + '/' for o in own)}); how-to/ holds nothing else")
 
 if tpl.is_dir():
@@ -1489,14 +1526,21 @@ def oc_howto_problem():
     if not isinstance(top, dict):
         return None   # check 18 reports a file that does not parse
     perms = top.get("permissions") if isinstance(top.get("permissions"), list) else []
-    want = {"action": "edit", "resource": "how-to/*", "effect": "deny"}
+    want = OC_HOWTO[0]
     at = [i for i, x in enumerate(perms) if x == want]
-    asks = [i for i, x in enumerate(perms) if isinstance(x, dict) and x.get("effect") == "ask"]
+    asks = [i for i, x in enumerate(perms) if isinstance(x, dict) and x.get("effect") == "ask" and x not in OC_HOWTO_ASKS]
     if len(at) != 1:
-        return f"template/opencode.json holds {len(at)} top-level permissions entr{'y' if len(at) == 1 else 'ies'} {json.dumps(want)}; it holds exactly one, which the permissions script derives from the seed's Edit(/how-to/**)"
+        return f"template/opencode.json holds {len(at)} top-level permissions entr{'y' if len(at) == 1 else 'ies'} {json.dumps(want)}; it holds exactly one, held by hand, so OpenCode keeps the guide read-only"
+    if perms[at[0]:at[0] + len(OC_HOWTO)] != OC_HOWTO:
+        return f"template/opencode.json's how-to/* edit deny is not followed, at once and in order, by {json.dumps(OC_HOWTO[1:])}: the asks keep the project's own how-to folders open (the last match wins) and the denies are the two the permissions script derives"
     if asks and at[0] < max(asks):
-        return "template/opencode.json's how-to/* edit deny comes before an ask; every ask comes before every deny"
+        return "template/opencode.json's how-to/* edit deny comes before an ask; every ask but the project's own folders' comes before every deny"
     return None
+
+def contiguous(seq, run):
+    """True where run appears in seq as one unbroken slice, in order."""
+    seq = list(seq) if isinstance(seq, list) else []
+    return any(seq[i:i + len(run)] == run for i in range(len(seq) - len(run) + 1))
 
 def guard_wired(data):
     entries = (((data.get("settings") or {}).get("hooks") or {}).get("PreToolUse")) if isinstance(data, dict) else None
@@ -1514,8 +1558,12 @@ if isinstance(rd, dict):
         prob30 = f"the guide guard {HOWTO_GUARD} is not in the shared set; every family template ships it byte for byte"
     elif not guard_wired(rd):
         prob30 = f"{REFRESH_DATA} wires no settings.hooks.PreToolUse entry running {HOWTO_GUARD}; an existing project would never be offered the guard"
-    elif HOWTO_DENY not in ((((rd.get("settings") or {}).get("permissions") or {}).get("deny")) or []):
-        prob30 = f"{REFRESH_DATA} does not list {HOWTO_DENY} under settings.permissions.deny; an existing project would never be offered the guide's deny"
+    elif not contiguous(rd_deny := ((((rd.get("settings") or {}).get("permissions") or {}).get("deny")) or []), HOWTO_DENY):
+        prob30 = f"{REFRESH_DATA} does not list {' '.join(HOWTO_DENY)} under settings.permissions.deny, together and in that order; an existing project would never be offered the guide's denies"
+    elif HOWTO_DENY_OLD in rd_deny:
+        prob30 = f"{REFRESH_DATA} still lists {HOWTO_DENY_OLD} under settings.permissions.deny; a deny always wins, so it would shut the project's own how-to folders"
+    elif (rd.get("settings") or {}).get("supersedes") != SUPERSEDES:
+        prob30 = f"{REFRESH_DATA} settings.supersedes is {json.dumps((rd.get('settings') or {}).get('supersedes'))}; it must be exactly {json.dumps(SUPERSEDES)}, so an existing project's {HOWTO_DENY_OLD} is swapped for the six"
     else:
         prob30 = oc_howto_problem()
     if prob30:
@@ -1584,6 +1632,13 @@ if sibling:
                 finding(15, f"the sibling's copier.yml names the how-to folder {line} copy-only; the shared how-to lines are file-level, so each template's own folders stay template-owned")
         if isinstance(srd, dict) and "restore" not in srd:
             print(f"NOTE: the sibling's {REFRESH_DATA} lists no \"restore\"; its updates leave the read-only guide as they find it", file=sys.stderr)
+        # D62: the supersedes entry is the same in every family template, so whichever update runs
+        # first makes the swap and the other finds nothing to do; a sibling from before D62 has none.
+        ssup = (srd.get("settings") or {}).get("supersedes") if isinstance(srd, dict) else None
+        if isinstance(srd, dict) and ssup is None:
+            print(f"NOTE: the sibling's {REFRESH_DATA} lists no settings.supersedes; its updates leave {HOWTO_DENY_OLD} where they find it", file=sys.stderr)
+        elif isinstance(srd, dict) and ssup != SUPERSEDES:
+            finding(30, f"the sibling's {REFRESH_DATA} settings.supersedes is {json.dumps(ssup)}; every family template holds exactly {json.dumps(SUPERSEDES)}")
         if sowner and sowner != OWNER:
             namespace(sroot / "template", sowner, "the sibling's ", sib_mode=True)
         # 31 under --sibling (D57): learning/ is the one layer where each template's teaching skill
@@ -1622,7 +1677,7 @@ run_checks() {
 # constants (never copied from template/), with a gate in each that has one in the template.
 fixture_mcp() { # $1 = dir
   FX="$1" FX_SHARED="$SA_MCP_SHARED" FX_PINS="$SA_MCP_PINS" FX_TOOLS="$SA_CRG_TOOLS" \
-  FX_BLANK="$SA_CRG_BLANK_KEYS" FX_ASKS="$SA_MCP_ASKS" FX_DENY="$SA_MCP_DENY" FX_REFRESH="$FS_REFRESH_DATA" FX_HOWTO_DENY="$SA_HOWTO_DENY" \
+  FX_BLANK="$SA_CRG_BLANK_KEYS" FX_ASKS="$SA_MCP_ASKS" FX_DENY="$SA_MCP_DENY" FX_REFRESH="$FS_REFRESH_DATA" FX_HOWTO_DENY="$SA_HOWTO_DENY" FX_HOWTO_LOCAL="$SA_HOWTO_LOCAL" \
   python3 -I - <<'FX'
 import json, os, re
 E = os.environ
@@ -1644,7 +1699,9 @@ oc = {"$schema": "https://opencode.ai/config.json", "compaction": {"auto": False
       "mcp": {"servers": {"code-review-graph": {"type": "local", "command": ["uvx"] + crg_args, "environment": env},
                           "scrapling": {"type": "local", "command": ["uvx"] + scr_args}}},
       "permissions": [{"action": f"{s}_{t}", "resource": "*", "effect": "ask"} for s, t in parts]
-                     + [{"action": "edit", "resource": r, "effect": "deny"} for r in ("*.pdf", "build/*", "how-to/*", "typeset/src/units/.base/*")]
+                     + [{"action": "edit", "resource": r, "effect": "deny"} for r in ("*.pdf", "build/*", "how-to/*")]
+                     + [{"action": "edit", "resource": f"{r}/*", "effect": "ask"} for r in E["FX_HOWTO_LOCAL"].split()]
+                     + [{"action": "edit", "resource": r, "effect": "deny"} for r in ("how-to/docs/*", "how-to/src/TEMPLATE-GUIDE/*", "typeset/src/units/.base/*")]
                      + [{"action": f"{ds}_{dt}", "resource": "*", "effect": "deny"}]}
 body = json.dumps(oc, indent=2)
 w("template/opencode.json", "{\n<: if 'opencode' in AGENT_CLIENTS and OPENCODE_PROVIDER == 'named' :>  \"model\": <% OPENCODE_MODEL | tojson %>,\n<: endif :>" + body[2:] + "\n")
@@ -1665,7 +1722,7 @@ seed = seed.replace('"Edit(build/**)",\n      "@GATE@",', '"Edit(build/**)",<: i
 w("template/.claude/settings.json", seed + "\n")
 rp = os.path.join(d, E["FX_REFRESH"])
 rd = json.load(open(rp, encoding="utf-8"))
-rd["settings"]["permissions"] = {"deny": ["AskUserQuestion", "Edit(build/**)", E["FX_HOWTO_DENY"], deny], "ask": asks}
+rd["settings"]["permissions"] = {"deny": ["AskUserQuestion", "Edit(build/**)", *E["FX_HOWTO_DENY"].split(), deny], "ask": asks}
 rd["mcp"] = {"servers": ["code-review-graph", "scrapling"],
              "files": {".agents/mcp_config.json": ["mcpServers"], ".codex/config.toml": ["mcp_servers"], ".gemini/settings.json": ["mcpServers"],
                        ".mcp.json": ["mcpServers"], "opencode.json": ["mcp", "servers"]}}
@@ -1686,14 +1743,16 @@ fixture() { # $1 = dir: a template repository holding the shared set and the fou
   done
   for p in $SA_SHARED_HOOKS; do chmod +x "$t/template/$p"; done
   printf "import os\nOPT_OUT = os.environ.get('SYNTEK_UPDATE_REPORT')\n" > "$t/migrations/family-update.py"
-  python3 - "$t/$FS_REFRESH_DATA" "$SA_SHARED_REFRESH" "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" <<'JSON'
+  python3 - "$t/$FS_REFRESH_DATA" "$SA_SHARED_REFRESH $SA_OWN_REFRESH" "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'JSON'
 import json, sys
 paths = sys.argv[2].split()
+six = sys.argv[5].split()
 hook = "bash -c 'exec bash .claude/hooks/context-threshold-handoff.sh'"
 guard = {"matcher": sys.argv[3], "hooks": [{"type": "command", "command": sys.argv[4], "timeout": 10}]}
 json.dump({"format": 1, "template": "syntek-author", "refresh": paths, "restore": ["how-to"],
            "settings": {"hooks": {"PreToolUse": [guard], "UserPromptSubmit": [{"hooks": [{"type": "command", "command": hook}]}]},
-                        "permissions": {"deny": ["Edit(build/**)", sys.argv[5]], "ask": []}}}, open(sys.argv[1], "w"), indent=2)
+                        "permissions": {"deny": ["Edit(build/**)", *six], "ask": []},
+                        "supersedes": [{"key": "permissions.deny", "old": sys.argv[6], "new": six}]}}, open(sys.argv[1], "w"), indent=2)
 JSON
   # The guide (D56): a shared pair holding a text tree with the <template> placeholder, which no
   # check reads as a command, and a Makefile whose targets check 28 knows.
@@ -2261,8 +2320,19 @@ st_v060() {
   probe "check 30 fires when family-refresh.json restores nothing" "check 30 — $FS_REFRESH_DATA lists \"restore\": []"
   cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); del d["settings"]["hooks"]["PreToolUse"]; json.dump(d,open(sys.argv[1],"w"))' "$rd"
   probe "check 30 fires when family-refresh.json does not wire the guide guard" "check 30 — $FS_REFRESH_DATA wires no settings.hooks.PreToolUse entry"
-  cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["settings"]["permissions"]["deny"].remove(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$rd" "$SA_HOWTO_DENY"
-  probe "check 30 fires when family-refresh.json does not offer the guide's deny" "check 30 — $FS_REFRESH_DATA does not list $SA_HOWTO_DENY under settings.permissions.deny"
+  cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["settings"]["permissions"]["deny"].remove(sys.argv[2].split()[3]); json.dump(d,open(sys.argv[1],"w"))' "$rd" "$SA_HOWTO_DENY"
+  probe "check 30 fires when family-refresh.json lacks one of the guide's six denies" "check 30 — $FS_REFRESH_DATA does not list $SA_HOWTO_DENY under settings.permissions.deny, together and in that order"
+  cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); x=d["settings"]["permissions"]["deny"]; i=x.index(sys.argv[2].split()[0]); x[i],x[i+1]=x[i+1],x[i]; json.dump(d,open(sys.argv[1],"w"))' "$rd" "$SA_HOWTO_DENY"
+  probe "check 30 fires when the guide's six denies are out of order" "check 30 — $FS_REFRESH_DATA does not list $SA_HOWTO_DENY under settings.permissions.deny, together and in that order"
+  cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["settings"]["permissions"]["deny"].append(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$rd" "$SA_HOWTO_DENY_OLD"
+  probe "check 30 fires when family-refresh.json still offers the old guide deny" "check 30 — $FS_REFRESH_DATA still lists $SA_HOWTO_DENY_OLD under settings.permissions.deny"
+  cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); del d["settings"]["supersedes"]; json.dump(d,open(sys.argv[1],"w"))' "$rd"
+  probe "check 30 fires when family-refresh.json holds no supersedes entry" "check 30 — $FS_REFRESH_DATA settings.supersedes is null"
+  cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["settings"]["supersedes"][0]["new"].pop(); json.dump(d,open(sys.argv[1],"w"))' "$rd"
+  probe "check 30 fires when the supersedes entry is altered" "check 30 — $FS_REFRESH_DATA settings.supersedes is [{\"key\": \"permissions.deny\""
+  cp "$tmp/v060.rd" "$rd"; python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["refresh"].remove(sys.argv[2].split()[0]); json.dump(d,open(sys.argv[1],"w"))' "$rd" "$SA_OWN_REFRESH"
+  probe "check 15 fires when family-refresh.json leaves this template's own refreshed file out" "check 15 — $FS_REFRESH_DATA refreshes ['${SA_OWN_REFRESH%% *}'] differently"
+  cp "$tmp/v060.rd" "$rd"
   cp "$tmp/v060.rd" "$rd"; python3 - "$oc" <<'PY'
 import re, sys
 p = sys.argv[1]; t = open(p).read()
@@ -2272,7 +2342,24 @@ open(p, "w").write(re.sub(pat, "", t))
 PY
   fs_py write "$SA_ROOT" ""
   probe "check 30 fires when opencode.json lacks the how-to/* edit deny" "check 30 — template/opencode.json holds 0 top-level permissions entries"
+  cp "$tmp/v060.oc" "$oc"; python3 - "$oc" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+pat = r'\s*\{\s*"action": "edit",\s*"resource": "how-to/workflows/local/\*",\s*"effect": "ask"\s*\},'
+assert len(re.findall(pat, t)) == 1
+open(p, "w").write(re.sub(pat, "", t))
+PY
+  fs_py write "$SA_ROOT" ""
+  probe "check 30 fires when opencode.json lacks a local folder's edit ask" "check 30 — template/opencode.json's how-to/* edit deny is not followed, at once and in order"
   cp "$tmp/v060.oc" "$oc"; fs_py write "$SA_ROOT" ""
+  # D62: the project's own how-to folders. Their pairs pass; anything else a template ships
+  # there, a file or a folder, fires check 29.
+  probe_clean "the project's own how-to folders and their pairs pass check 29"
+  printf 'x\n' > "$SA_ROOT/template/how-to/src/project/x.md"
+  probe "check 29 fires on a file in how-to/src/project beyond its pair" "check 29 — how-to/src/project/x.md lies in the project's own folder how-to/src/project/"
+  rm "$SA_ROOT/template/how-to/src/project/x.md"; mkdir -p "$SA_ROOT/template/how-to/workflows/local/01-x"; printf 'x\n' > "$SA_ROOT/template/how-to/workflows/local/01-x/STEPS.md"
+  probe "check 29 fires on a procedure shipped in how-to/workflows/local" "check 29 — how-to/workflows/local/01-x/STEPS.md lies in the project's own folder how-to/workflows/local/"
+  rm -r "$SA_ROOT/template/how-to/workflows/local/01-x"
 }
 
 command -v python3 >/dev/null 2>&1 || die "python3 is not installed"   # _common.sh refused an older one
@@ -2290,7 +2377,7 @@ fi
 [[ -n "$SIBLING" ]] || log "  - check 31 skipped — it reads a sibling's template/, which only --sibling names; this template's own learning/ is shipped-seeds.sh check 11's"
 run_checks
 if [[ ${#FINDINGS[@]} -eq 0 ]]; then
-  bold "✓ ${#FS_FILES[@]} shared file(s) and the four blocks match $FS_MANIFEST and stay template-neutral; the update entry closes _migrations, its baseline task closes _tasks, $FS_REFRESH_DATA refreshes exactly the shared working practice and how-to files and restores how-to/, the MCP files hold one set of pins, tools, keys and asks, the store is tested by equality only, no shared file or block names a path only one template ships, and how-to/ holds only the shared files and this template's own folders."
+  bold "✓ ${#FS_FILES[@]} shared file(s) and the four blocks match $FS_MANIFEST and stay template-neutral; the update entry closes _migrations, its baseline task closes _tasks, $FS_REFRESH_DATA refreshes exactly the shared working practice and how-to files and its own tooling/local pair, restores how-to/ but its two local folders, offers the six guide denies with their supersedes entry, the MCP files hold one set of pins, tools, keys and asks, the store is tested by equality only, no shared file or block names a path only one template ships, and how-to/ holds only the shared files and this template's own folders."
   exit 0
 fi
 bold "✗ ${#FINDINGS[@]} finding(s):"

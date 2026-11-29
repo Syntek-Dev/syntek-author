@@ -16,7 +16,12 @@
       "AskUserQuestion",
       "Edit(**/*.pdf)",
       "Edit(build/**)",
-      "Edit(/how-to/**)",<: if DOC_TYPE != 'business' :>
+      "Edit(/how-to/*.md)",
+      "Edit(/how-to/docs/**)",
+      "Edit(/how-to/src/*.md)",
+      "Edit(/how-to/src/TEMPLATE-GUIDE/**)",
+      "Edit(/how-to/workflows/*.md)",
+      "Edit(/how-to/workflows/syntek-*/**)",<: if DOC_TYPE != 'business' :>
       "Edit(typeset/src/units/.base/**)",<: endif :>
       "mcp__code-review-graph__embed_graph_tool"
     ],

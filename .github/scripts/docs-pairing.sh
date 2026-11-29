@@ -108,7 +108,8 @@
 #                        local procedure overrides by its slug 'whatever its number' (DESIGN.md
 #                        D26): rules 01, the run-workflow skill, each workflows/CLAUDE.md whose
 #                        folder holds a local/, and each workflows/local/ CONTEXT.md and
-#                        CLAUDE.md. A workflow's slug is its folder name after the number. A
+#                        CLAUDE.md, the user guide's how-to/workflows/CLAUDE.md and
+#                        how-to/workflows/local/ pair included (D62). A workflow's slug is its folder name after the number. A
 #                        procedure numbered in its folder's own sequence and given a template
 #                        workflow's slug replaces that workflow in run-workflow, so a file that
 #                        says the number must match tells the author it adds one, and a skill
@@ -717,8 +718,13 @@ write_fixture() { # $1 = tree
 write_howto() { # $1 = tree
   local t="$1" d f i hp="how-to/workflows/syntek-author/01-update-the-template"
   for d in how-to how-to/docs how-to/docs/syntek-author how-to/src how-to/src/TEMPLATE-GUIDE how-to/src/TEMPLATE-GUIDE/syntek-author \
-           how-to/workflows how-to/workflows/syntek-author "$hp"; do
+           how-to/workflows how-to/workflows/syntek-author "$hp" how-to/src/project how-to/workflows/local; do
     write_pair "$t" "$d"
+  done
+  # The project's own procedures (D62): how-to/workflows/ holds a local/, so check 23 reads its
+  # CLAUDE.md and the local pair.
+  for f in how-to/workflows/CLAUDE.md how-to/workflows/local/CONTEXT.md how-to/workflows/local/CLAUDE.md; do
+    printf -- '- A local procedure with a template slug overrides it, whatever its\n  number.\n' >> "$t/$f"
   done
   printf '# CONTEXT.md — how-to/src/TEMPLATE-GUIDE/\n\nThe chapters.\n\n## Directory Tree\n\n```text\nhow-to/src/TEMPLATE-GUIDE/\n├── CONTEXT.md   ← this file\n├── CLAUDE.md    ← operating rules\n└── <template>/  ← each template'"'"'s own chapters\n```\n' \
     > "$t/how-to/src/TEMPLATE-GUIDE/CONTEXT.md"
@@ -794,6 +800,12 @@ self_test() {
   local ch="how-to/src/TEMPLATE-GUIDE/syntek-author/01-overview.md" hp="how-to/workflows/syntek-author/01-update-the-template"
   local hg="how-to/docs/syntek-author/updating-the-template.md"
   mv "$t/$hp/CHECKLIST.md" "$tmp/h";                           probe "check 12 fires on a how-to procedure with no CHECKLIST.md" "check 12 — $hp/ has no CHECKLIST.md"; mv "$tmp/h" "$t/$hp/CHECKLIST.md"
+  # D62: the owner's own procedure in how-to/workflows/local/ is a workflow folder like any other.
+  cp -r "$t/$hp" "$t/how-to/workflows/local/"; probe_clean "an owner's procedure in how-to/workflows/local/ in the workflow shape passes"
+  rm "$t/how-to/workflows/local/${hp##*/}/CHECKLIST.md"
+  probe "check 12 fires on an owner's procedure in how-to/workflows/local/ with no CHECKLIST.md" "check 12 — how-to/workflows/local/${hp##*/}/ has no CHECKLIST.md"
+  rm -r "$t/how-to/workflows/local/${hp##*/}"
+  printf 'Notes of my own, in no chapter shape.\n' > "$t/how-to/src/project/notes.md"; probe_clean "an owner's note in how-to/src/project/ is never read as a chapter (check 19)"; rm "$t/how-to/src/project/notes.md"
   cp "$t/$hp/STEPS.md" "$tmp/h"
   sed -i 's/^phase: review$/phase: maintain/' "$t/$hp/STEPS.md"; probe "check 13 fires on a how-to procedure's phase" "check 13 — $hp/STEPS.md has phase: 'maintain'"; cp "$tmp/h" "$t/$hp/STEPS.md"
   cp "$t/$hg" "$tmp/h"
@@ -848,7 +860,13 @@ self_test() {
   printf '\n```bash\ngit log ...\n```\n' >> "$t/$ch";            probe "check 20 fires on ASCII ... in a command fence" "check 20 — $ch fences a command holding a placeholder (line"; cp "$tmp/h" "$t/$ch"
   printf '\n```text\nhow-to/workflows/<template>/  ← a sample, never run\n```\n' >> "$t/$ch"; probe_clean "a text fence holding a placeholder is never read as a command"; cp "$tmp/h" "$t/$ch"
   # Checks 23–24: the workflow override rule (D26).
-  local lc="manuscript/workflows/local/CONTEXT.md" ll="manuscript/workflows/local/CLAUDE.md"
+  local lc="manuscript/workflows/local/CONTEXT.md" ll="manuscript/workflows/local/CLAUDE.md" hl="how-to/workflows/local/CONTEXT.md" hw="how-to/workflows/CLAUDE.md"
+  # D62: how-to/workflows/local/ is a workflows/local/ too.
+  cp "$t/$hl" "$tmp/h5"; sed -i '/whatever its$/,/^  number\.$/d' "$t/$hl"
+  probe "check 23 fires on the how-to/workflows/local pair that no longer says 'whatever its number'" "check 23 — $hl does not say"
+  cp "$tmp/h5" "$t/$hl"; cp "$t/$hw" "$tmp/h5"; sed -i '/whatever its$/,/^  number\.$/d' "$t/$hw"
+  probe "check 23 fires on how-to/workflows/CLAUDE.md that no longer says 'whatever its number'" "check 23 — $hw does not say"
+  cp "$tmp/h5" "$t/$hw"
   cp "$t/$ll" "$tmp/h5"
   sed -i '/whatever its$/,/^  number\.$/d' "$t/$ll"
   probe "check 23 fires on a local pair that no longer says 'whatever its number'" "check 23 — $ll does not say"

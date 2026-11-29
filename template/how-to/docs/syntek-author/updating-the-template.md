@@ -27,11 +27,12 @@ and run again.
   again, but for the two MCP servers, added once.
 - **Shared files**, the ones every template of the family ships alike, are refreshed only
   where you have not changed them.
-- **The user guide in `how-to/` is read-only.** The update puts the template's text back on
+- **The user guide in `how-to/` is read-only**, but for `how-to/src/project/` and
+  `how-to/workflows/local/`, which it never restores. The update puts the template's text back on
   every file of it that differs, your edits and deletions included, and lists each under
   `RESTORED`; what you had stays in Git. A file it cannot safely put back, such as another
-  template's newer version or a copy Git does not hold, is listed under `LEFT AS IT IS`, with
-  the reason.
+  template's newer version or a copy Git does not hold, is listed under `LEFT AS IT IS`, with the
+  reason.
 
 `how-to/src/TEMPLATE-GUIDE/syntek-author/05-what-gets-generated.md` explains each kind of file;
 `how-to/src/TEMPLATE-GUIDE/updating-and-recovery.md` explains the report, section by section.
@@ -60,9 +61,11 @@ update that never stopped delivers.
 - The report is read with the author, every section of it, before anything is committed.
 - A conflict or a `.rej` file under `how-to/` is settled by taking the template's version,
   with the commands the report prints, never by editing the file. A departure from the guide
-  goes in `.claude/rules/syntek-author/00-project.md` `## Overrides` or `## Workflow aliases`.
-- Where the update added deny or ask rules to `.claude/settings.json`, the permissions script
-  carries them to the other clients, on the author's word.
+  goes in `.claude/rules/syntek-author/00-project.md` `## Overrides` or `## Workflow aliases`,
+  or in a same-slug procedure in `how-to/workflows/local/`.
+- Where the update added deny or ask rules to `.claude/settings.json`, or replaced the guide's
+  one deny with six, the permissions script carries them to the other clients, on the author's
+  word.
 
 ## Who implements it
 

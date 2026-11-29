@@ -19,13 +19,13 @@ and send the work to the procedure that carries it out.
   - `enabling-an-agent-client.md` → `how-to/workflows/syntek-author/03-enable-an-agent-client/`;
   - `setting-up-the-data-root.md` → `how-to/workflows/syntek-author/04-set-up-the-data-root/`.
 
-  Check `.claude/rules/syntek-author/00-project.md` `## Overrides` and `## Workflow aliases`
-  first: a departure recorded there wins.
+  Check `.claude/rules/syntek-author/00-project.md` `## Overrides` and `## Workflow aliases`,
+  and `how-to/workflows/local/`, first: a departure recorded there wins.
 - **Model:** **Opus**: reading a guide into a decision about this project is judgement, and
   the procedures it leads to change the template's files
   (`.claude/rules/syntek-author/05-model-allocation.md`).
 - **Concrete steps:** find the guide in `CONTEXT.md` → read it → check `00-project.md` for an
-  override or alias → run the procedure the guide names, through `run-workflow` or by hand.
+  override or alias, and `how-to/workflows/local/` for a same-slug procedure → run the procedure the guide names, through `run-workflow` or by hand.
 - **Definition of done:** the practice is understood, the procedure is chosen, and nothing
   under `how-to/` changed except through the template's update, its recovery and the commands
   its report prints.

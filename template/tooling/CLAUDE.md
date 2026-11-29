@@ -66,10 +66,12 @@ a broken build says exactly what broke.
 
 - **Hand-written:** every file here; the scripts carry a usage docstring and exit codes
   (0 done, 1 problems found, 2 usage or file error). `project.mk` is the project's own, seeded
-  once; every other file here is template-owned and updated by `copier update`.
+  once, and `local/` is the author's; every other file here is template-owned and updated by
+  `copier update`.
 - **Generated (never hand-edit):** everything under `build/`, named after the scope or file with
   `/` replaced by `__` (the comparison after its unit: `build/compare/<unit>.pdf`)<: if INCLUDE_REFERENCES :>; the text dump `references.dump.sql`, written by `make dump`<: endif :>.
-- New scripts: `snake_case.py`, standard library only, each with a `make` target that lists
+- New template scripts: `snake_case.py`, standard library only, each with a `make` target that lists
   `python-check` first among its prerequisites, and each with the `PYTHON_MIN` refusal the other
   scripts carry, before anything an older Python cannot run, the whole file kept to Python 3.8's
-  grammar so an older Python reaches it.
+  grammar so an older Python reaches it. A script of the author's own goes in `local/` instead,
+  its target, if any, at the end of `tooling/project.mk` (`local/CLAUDE.md`).

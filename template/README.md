@@ -40,11 +40,11 @@ The brief above is a starting point. The working versions, kept current, are the
 <: endif :><: if DOC_TYPE != 'business' and INCLUDE_PROPOSAL :>| `proposal/` | production | <: if DOC_TYPE == 'theology' :>The book proposal, endorsements and sample<: else :>The query letter, synopses, comparable titles, submissions and sample<: endif :> |
 <: endif :><: if DOC_TYPE == 'fiction' :>| `world/` | production | The story bible: characters, places and the names register<: if DOC_TYPE == 'fiction' and INCLUDE_WORLDBUILDING :>, peoples, cultures, world history and creatures<: endif :><: if DOC_TYPE == 'fiction' and INCLUDE_CONLANG :>, constructed languages<: endif :> |
 <: endif :>| `standards/` | supporting | Style, voice, method, risk and verification rules |
-| `tooling/` | supporting | The build and its scripts, and your build settings in `tooling/project.mk` |
+| `tooling/` | supporting | The build and its scripts, your build settings in `tooling/project.mk`, and your own scripts in `tooling/local/` |
 | `handoffs/` | working | Notes that carry work from one session to the next |
 | `learning/` | working | A practice workspace; nothing in it is the work |
 | `assets/` | working | Images and other binaries |
-| `how-to/` | reference | The user guide: how this project works, step-by-step procedures for updating and setting up, and a glossary. Read-only: every update puts it back |
+| `how-to/` | reference | The user guide: how this project works, step-by-step procedures for updating and setting up, and a glossary. Read-only: every update puts it back, but for your own chapters in `how-to/src/project/` and procedures in `how-to/workflows/local/` |
 | `.claude/` | config | Claude Code's manual, rules, memory, settings, hooks and skills |
 
 Each production layer has `docs/` (guides), `src/` (the work) and `workflows/` (step-by-step
@@ -258,7 +258,8 @@ answers so that both keep one data-root layout; without that template there are 
 
 - **What updates:** the template's own files: the rules in `.claude/rules/syntek-author/`, the
   skills, the reference guides, the template workflows, the standards and the tooling, and the
-  user guide in `how-to/`, which every update puts back where it differs.
+  user guide in `how-to/`, which every update puts back where it differs, but for
+  `how-to/src/project/` and `how-to/workflows/local/`, which are yours.
 - **What never changes:** your work, and the files seeded for you once: this README,
   `CONTEXT.md`, `.claude/CLAUDE.md`, `.claude/MEMORY.md`, `.claude/settings.json`,
   `.claude/rules/syntek-author/00-project.md`, `tooling/project.mk`, the style files and the
@@ -267,15 +268,18 @@ answers so that both keep one data-root layout; without that template there are 
   deletes the seeds that option generated, and in a repository adopted additively, your own
   files at its template paths (below). An update also adds, once each and into your own text,
   the hook entries and permission rules the template lists to `.claude/settings.json`, and its
-  two MCP servers to `.mcp.json` and each client file you have, never one you removed.
+  two MCP servers to `.mcp.json` and each client file you have, never one you removed. Once, it
+  replaces the guide's old deny `Edit(/how-to/**)` there with six narrower ones, unless an allow
+  rule of yours opens `how-to/`.
 - **In a repository adopted additively,** a file you kept at a template path comes back with
   conflict markers whenever the template changed it: keep your version, and extend it by hand
   if you want the template's change.
 - **Never edit the rules from `01-` to `09-` in `.claude/rules/syntek-author/`**, or any other
   file the template owns: the next update overwrites the edit or turns it into a conflict. Put
   settings and overrides in `00-project.md`, project rules under 'Project-specific rules' in
-  `.claude/CLAUDE.md`, your own guides in a layer's `docs/project/`, and your own procedures in
-  its `workflows/local/`.
+  `.claude/CLAUDE.md`, your own guides in a layer's `docs/project/`, your own procedures in
+  its `workflows/local/` (the guide's in `how-to/workflows/local/`), your own chapters in
+  `how-to/src/project/` and your own scripts in `tooling/local/`.
 - **Never edit `.copier-answers.syntek-author.yml` by hand.** To change an answer, give it to
   the update, then make the same change by hand in the seeded files that quote it, such as
   `00-project.md` and the project brief in `.claude/CLAUDE.md`:

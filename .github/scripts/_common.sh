@@ -382,6 +382,8 @@ modes_list() { # TFB → THEOLOGY.md FICTION.md BUSINESS.md
 # D50 adds the resolver and its map (always, template-owned), rules 09 (always), and the three
 # data-root ignore files, which ship only under DATA_STORE external. D56 adds the guide guard
 # and every how-to path (always), but the three variant chapters, each gated on its DOC_TYPE.
+# D62 adds the project's own folders how-to/src/project, how-to/workflows/local and tooling/local
+# (always, author-owned, pair-only) and their pairs.
 SA_AGENTS_LINK_TARGET="../.claude/skills"
 SA_PATHS=$(cat <<'EOF'
 always             f  .copier-answers.syntek-author.yml
@@ -411,6 +413,8 @@ always             d  how-to/workflows/syntek-author/01-update-the-template
 always             d  how-to/workflows/syntek-author/02-recover-a-failed-update
 always             d  how-to/workflows/syntek-author/03-enable-an-agent-client
 always             d  how-to/workflows/syntek-author/04-set-up-the-data-root
+always             d  how-to/src/project
+always             d  how-to/workflows/local
 always             f  how-to/CONTEXT.md
 always             f  how-to/CLAUDE.md
 always             f  how-to/docs/CONTEXT.md
@@ -424,6 +428,10 @@ always             f  how-to/src/TEMPLATE-GUIDE/the-data-root.md
 always             f  how-to/src/TEMPLATE-GUIDE/updating-and-recovery.md
 always             f  how-to/workflows/CONTEXT.md
 always             f  how-to/workflows/CLAUDE.md
+always             f  how-to/src/project/CONTEXT.md
+always             f  how-to/src/project/CLAUDE.md
+always             f  how-to/workflows/local/CONTEXT.md
+always             f  how-to/workflows/local/CLAUDE.md
 always             f  how-to/docs/syntek-author/CONTEXT.md
 always             f  how-to/docs/syntek-author/CLAUDE.md
 always             f  how-to/src/TEMPLATE-GUIDE/syntek-author/CONTEXT.md
@@ -696,6 +704,9 @@ always             d  tooling/latex
 always             f  tooling/latex/symbol-fallback.tex
 always             f  tooling/latex/compare.tex
 always             f  tooling/project.mk
+always             d  tooling/local
+always             f  tooling/local/CONTEXT.md
+always             f  tooling/local/CLAUDE.md
 business           f  tooling/latex/house-preamble.tex
 business           f  tooling/latex/skeleton.tex
 books              f  tooling/latex/housebook.cls
@@ -787,16 +798,28 @@ SA_SHARED_HOOKS=".claude/hooks/pre-compact-handoff.sh .claude/hooks/context-thre
 # The shared how-to files (DESIGN.md D56, Section 3.6): the five container pairs of the user
 # guide and its three shared chapters, copy-only, family-shared, refreshed by D52's script
 # exactly as the working practice above, and restored by it on every update with the rest of
-# how-to/ (migrations/family-refresh.json "restore").
-SA_SHARED_HOWTO="how-to/CONTEXT.md how-to/CLAUDE.md how-to/docs/CONTEXT.md how-to/docs/CLAUDE.md how-to/src/CONTEXT.md how-to/src/CLAUDE.md how-to/src/TEMPLATE-GUIDE/CONTEXT.md how-to/src/TEMPLATE-GUIDE/CLAUDE.md how-to/src/TEMPLATE-GUIDE/agent-clients-and-mcp.md how-to/src/TEMPLATE-GUIDE/the-data-root.md how-to/src/TEMPLATE-GUIDE/updating-and-recovery.md how-to/workflows/CONTEXT.md how-to/workflows/CLAUDE.md"
+# how-to/ (migrations/family-refresh.json "restore"). D62 appends the pairs of the project's own
+# how-to folders (SA_HOWTO_LOCAL below): copy-only, family-shared and refreshed like the rest,
+# but never restored, since everything under those two folders is the owner's.
+SA_SHARED_HOWTO="how-to/CONTEXT.md how-to/CLAUDE.md how-to/docs/CONTEXT.md how-to/docs/CLAUDE.md how-to/src/CONTEXT.md how-to/src/CLAUDE.md how-to/src/TEMPLATE-GUIDE/CONTEXT.md how-to/src/TEMPLATE-GUIDE/CLAUDE.md how-to/src/TEMPLATE-GUIDE/agent-clients-and-mcp.md how-to/src/TEMPLATE-GUIDE/the-data-root.md how-to/src/TEMPLATE-GUIDE/updating-and-recovery.md how-to/workflows/CONTEXT.md how-to/workflows/CLAUDE.md how-to/src/project/CONTEXT.md how-to/src/project/CLAUDE.md how-to/workflows/local/CONTEXT.md how-to/workflows/local/CLAUDE.md"
 # Every file D52's script refreshes: D51's working practice (the guide guard among it) and
 # D56's shared how-to files.
 SA_SHARED_REFRESH="$SA_SHARED_PRACTICE $SA_SHARED_HOWTO"
+# This template's own refreshed files (DESIGN.md D62): the tooling/local/ pair, copy-only (an
+# anchored _skip_if_exists line and an update-gated _exclude line, file by file) and listed in
+# this template's migrations/family-refresh.json "refresh", so an existing project receives it,
+# but NOT family-shared: it is never in family-shared.json, never in SA_COPY_ONLY (a client's
+# files) and never restored. family-refresh.json "refresh" is SA_SHARED_REFRESH plus this list.
+SA_OWN_REFRESH="tooling/local/CONTEXT.md tooling/local/CLAUDE.md"
+# The project's own how-to folders (DESIGN.md D62): author-owned and pair-only. The guide guard
+# lets a file tool through to them and D52's restore never reads, writes or lists a path under
+# them, their shipped pairs included (both hard-code the same two paths).
+SA_HOWTO_LOCAL="how-to/src/project how-to/workflows/local"
 # This template's own how-to folders (D56): template-owned, the only other how-to paths it ships.
 SA_HOWTO_OWN="how-to/docs/syntek-author how-to/src/TEMPLATE-GUIDE/syntek-author how-to/workflows/syntek-author"
 # The folders family-refresh.json lists under "restore" (D56).
 SA_RESTORE_DIRS="how-to"
-# The guide guard (D56): its script, matcher and command, and the one deny the seed and
+# The guide guard (D56): its script, matcher and command, and the denies the seed and
 # family-refresh.json hold (Claude Code checks every file-writing tool against Edit rules).
 SA_HOWTO_GUARD=".claude/hooks/how-to-read-only.sh"
 SA_HOWTO_GUARD_MATCHER="Edit|Write|MultiEdit|NotebookEdit"
@@ -804,7 +827,14 @@ SA_HOWTO_GUARD_CMD="$(cat <<'EOF'
 bash -c 'ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; [ -f "$ROOT/.claude/hooks/how-to-read-only.sh" ] || exit 0; exec bash "$ROOT/.claude/hooks/how-to-read-only.sh"'
 EOF
 )"
-SA_HOWTO_DENY="Edit(/how-to/**)"
+# D62: the six guide denies, space-separated and in this order, which stand straight after
+# Edit(build/**) in the seed and in family-refresh.json. A rule matching a folder denies
+# everything beneath it, so the container levels name their .md files, never *, and the
+# project's own folders (SA_HOWTO_LOCAL) stay writable. No rule holds a space.
+SA_HOWTO_DENY="Edit(/how-to/*.md) Edit(/how-to/docs/**) Edit(/how-to/src/*.md) Edit(/how-to/src/TEMPLATE-GUIDE/**) Edit(/how-to/workflows/*.md) Edit(/how-to/workflows/syntek-*/**)"
+# The rule the six replace (D56's): never in the seed, a render or the refresh deny list; the one
+# "old" of family-refresh.json's settings.supersedes entry, whose "new" is SA_HOWTO_DENY.
+SA_HOWTO_DENY_OLD="Edit(/how-to/**)"
 # The folders that hold copy-only paths. Each needs an _exclude line of its own gated on the
 # update: Copier 9.17.1 creates an EMPTY folder on an update that crosses the release which
 # introduced it, even when every path inside it is excluded.
@@ -956,8 +986,9 @@ SA_IDENTITY_TOKENS="PROJECT_NAME PROJECT_SLUG AUTHOR_NAME AUTHOR_FIRST_NAME DATE
 SA_COPIER_VARS="_copier_operation _copier_answers _copier_conf"
 
 # Author-owned, pair-only folders (DESIGN.md Section 3.3). Globs are bash patterns on
-# tree-relative directory paths.
-SA_PAIR_ONLY_GLOBS="*/docs/project */workflows/local docs/project workflows/local standards/style/samples standards/style/ledger planning/src/units planning/src/maps planning/src/reviews planning/src/questionnaires planning/src/arguments planning/src/arcs planning/src/quests planning/src/approvals world/src/* research/src/* handoffs learning assets"
+# tree-relative directory paths. D62 adds the project's own how-to folders and tooling/local
+# (how-to/workflows/local is also matched by */workflows/local; it is named for clarity).
+SA_PAIR_ONLY_GLOBS="*/docs/project */workflows/local docs/project workflows/local standards/style/samples standards/style/ledger planning/src/units planning/src/maps planning/src/reviews planning/src/questionnaires planning/src/arguments planning/src/arcs planning/src/quests planning/src/approvals world/src/* research/src/* handoffs learning assets how-to/src/project how-to/workflows/local tooling/local"
 
 # ── Spine and gate sets, built from the catalogue and copier.yml together ────
 

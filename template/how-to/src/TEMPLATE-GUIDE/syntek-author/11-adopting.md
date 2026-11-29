@@ -66,10 +66,12 @@ That changes what happens to files you had there before the adoption.
 - A file you had at one of this template's own paths, in a folder named `syntek-author`, was replaced by a moving adoption and kept by an additive one.
 - After an additive adoption, the first update brings conflict markers into it, then puts the template's text back.
 - The report's `then:` line gives the `git add` that settles that conflict.
+- Your files in `how-to/src/project/` and `how-to/workflows/local/` are yours, and no update touches them.
 - Your other files under `how-to/` belong to no template, so no update touches them, but no session can edit them either.
 
-Move those files out of `how-to/`, each to where it belongs.
-A guide of your own goes in a layer's `docs/project/`, and a procedure of your own in its `workflows/local/`.
+Move those files, each to where it belongs.
+A chapter of your own about the project goes in `how-to/src/project/`, and a procedure of your own about the template in `how-to/workflows/local/`.
+A guide of your own for a layer goes in its `docs/project/`, and a procedure for a layer in its `workflows/local/`.
 The adoption script names each of these files when you run it.
 
 `how-to` must also be a real folder, never a file or a link.

@@ -15,6 +15,7 @@ tooling/
 ├── CLAUDE.md           ← operating rules
 ├── defaults.yaml       ← Pandoc settings and the work's title and author metadata
 ├── project.mk          ← seed: this project's build settings (logos, typefaces, open-item marks…)
+├── local/              ← your own scripts and notes (yours; nothing loads from it)
 ├── pandoc/             ← house.lua: semantic Markdown (epigraphs, scene breaks…) to each output
 ├── latex/              ← the house LaTeX, one file per kind of output
 <: if DOC_TYPE != 'business' :>├── book.latex          ← PDF preamble additions: widow, orphan and footnote penalties
@@ -47,6 +48,10 @@ tooling/
   `MONOFONT`) and extra open-item marks `make flags` counts (`FLAG_EXTRA_RE`)<: if DOC_TYPE == 'business' :>, the Word converter
   for a `.tex` (`DOCX_CONVERTER`) and the statuses `ISSUE=1` may issue at (`ISSUE_STATUSES`)<: endif :>.
   Each setting is commented in the file; project-only targets may go at its end.
+- `tooling/local/` — **the project's own scripts and notes**, the author's: its pair arrives once
+  and nothing the template ships (no `make` target, script or audit) loads from it. The seed
+  allow `Bash(python3 tooling/*.py *)` matches its scripts too, so they run without a prompt; a
+  target for one goes at the end of `project.mk`.
 - `tooling/pandoc/house.lua` — the house filter every Pandoc run passes through: it turns what
   the author marked in Markdown into the right thing for each output, and lets the fidelity check
   read the Markdown exactly as the LaTeX was made.
@@ -85,7 +90,7 @@ tooling/
   it, and writes the comparison as a Pandoc document, in the order of the brief's `sections:`
   list. `compare.yaml` lays it out (read after `defaults.yaml`, never with `-V`), and
   `tooling/latex/compare.tex` gives it its colours and line styles.
-- Every script here is standard-library Python 3.14 or later, with no
+- Every script the template ships here is standard-library Python 3.14 or later, with no
   dependencies<: if DOC_TYPE == 'fiction' and INCLUDE_CONLANG :>, except `font.py`<: endif :>. **On an older Python nothing runs:** each script refuses
   before it reads or writes anything, and says loudly on stderr which Python it found and that you
   need to upgrade to Python 3.14, and every `make` target that runs one does the same first

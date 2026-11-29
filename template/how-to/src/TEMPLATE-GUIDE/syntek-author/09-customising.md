@@ -8,9 +8,9 @@ A word you do not know is explained in the glossary, `how-to/src/TEMPLATE-GUIDE/
 
 Everything you write is yours, and no update ever touches it.
 
-- Your prose, plans, research and notes, in each layer's `src/` folder, are yours; only `how-to/src/`, this guide, is not.
+- Your prose, plans, research and notes, in each layer's `src/` folder, are yours; only `how-to/src/`, this guide, is not, but for your own chapters in `how-to/src/project/`.
 - The seeds are yours: your settings files, the project brief, the memory, the style sheet, the voice notes, the terminology list, `.claude/settings.json`, `README.md` and `CONTEXT.md`.
-- Your folders are yours: each layer's `docs/project/` and `workflows/local/`, and `handoffs/`, `learning/` and `assets/`.
+- Your folders are yours: each layer's `docs/project/` and `workflows/local/`, the guide's `how-to/src/project/` and `how-to/workflows/local/`, `tooling/local/`, and `handoffs/`, `learning/` and `assets/`.
 
 Edit these freely, or ask Claude to.
 A seed you delete comes back empty at the next update, because the skills read it by its path.
@@ -18,7 +18,7 @@ A seed you delete comes back empty at the next update, because the skills read i
 ## What is the template's
 
 The template's files include the rules in `.claude/rules/syntek-author/` other than `00-project.md`, and the skills with their mode files.
-They also include the reference guides, the numbered workflows, most of the standards, `tooling/` other than `tooling/project.mk`, and the `Makefile`.
+They also include the reference guides, the numbered workflows, most of the standards, `tooling/` other than `tooling/project.mk` and `tooling/local/`, and the `Makefile`.
 This template's folders in the guide are the template's too.
 Never edit one of them.
 Every update merges the template's changes with your edit, and where you both changed the same lines it leaves a conflict, with both versions in the file for you to sort out.
@@ -29,13 +29,16 @@ Claude keeps working under the rule as written until you decide, and never rewri
 
 ## Your own guides and procedures
 
-Each production layer has two folders for your own way of working.
+Each production layer has two folders for your own way of working, and the guide and the tooling have three more.
 
 - A guide you write in a layer's `docs/project/`, with the same name as a guide in its `docs/reference/`, is read instead of the template's.
 - A procedure you write in a layer's `workflows/local/` replaces the template's workflow with the same name after the number, whatever number you give it, so `workflows/local/05-improve-your-draft/` replaces `workflows/03-improve-your-draft/`.
+- A chapter you write in `how-to/src/project/` explains a practice of this project's own; it adds to the guide and replaces no chapter.
+- A procedure you write in `how-to/workflows/local/` replaces the guide's procedure in `how-to/workflows/syntek-author/` with the same name after the number, whatever number you give it, so a procedure of yours named 05-update-the-template there replaces the guide's 01-update-the-template.
+- A script you write in `tooling/local/` runs without a prompt, because the seed's allow rule for `python3 tooling/` scripts matches it; to run it through `make`, give it a target at the end of `tooling/project.mk`.
 - A new guide or procedure of your own needs no matching name; give your procedures their own numbering, and avoid a template workflow's name after the number unless you mean to replace that workflow.
 
-Add a row for each one to the `CONTEXT.md` and `CLAUDE.md` of its folder, which are seeds and yours to edit.
+In a layer, add a row for each one to the `CONTEXT.md` and `CLAUDE.md` of its folder, which are seeds and yours to edit; the pairs of the guide's two folders and of `tooling/local/` need no row, so leave them as they came.
 Ask Claude to write one with you, such as 'write a procedure for how I review a chapter'.
 
 ## Settings, aliases, overrides and redirects
@@ -78,13 +81,13 @@ The other agent clients have no output styles, so the line changes nothing for t
 ## The guide is read-only
 
 `how-to/` explains the template version this project runs, so it stays exactly as the template wrote it.
-Claude Code is denied edits under `how-to/`, and a hook refuses them, even when you ask.
+Claude Code is denied edits under `how-to/`, but in your two folders, and a hook refuses them, even when you ask.
 Every update puts the template's text back on any file of the guide that differs, a deleted file included, and lists each one in its report.
 What you had stays in Git, and the report gives the command that shows it.
 The only changes to files there come through an update, its recovery, and the commands an update's report prints.
 To work differently from a chapter, a guide or a procedure in the guide, add an override, a redirect included, under `## Overrides`.
-To replace one of the guide's procedures, add a row under `## Workflow aliases`.
-Keep your own notes in a layer's `docs/project/` or `workflows/local/`, or in `learning/`, never in `how-to/`.
+To replace one of the guide's procedures, write your own in `how-to/workflows/local/` with its name after the number; a row under `## Workflow aliases` still works too.
+Keep your own notes in a layer's `docs/project/` or `workflows/local/`, in `how-to/src/project/`, or in `learning/`, never elsewhere in `how-to/`.
 There is no switch to remove the guide yet.
 
 ## Project rules

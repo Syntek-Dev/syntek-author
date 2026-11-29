@@ -68,7 +68,8 @@ replaces them, so an edit there is lost or turned into a conflict. `00-project.m
 written once and never overwritten, so change it freely. To change a setting, a path or a
 template rule for this project, use `00-project.md`; to add a rule of the project's own, write
 it under 'Project-specific rules' below; to change a guide or a procedure, add a same-named guide
-in a layer's `docs/project/` or a same-slug workflow in its `workflows/local/`.
+in a layer's `docs/project/` or a same-slug workflow in its `workflows/local/` (the user guide's in
+`how-to/workflows/local/`, your own chapters in `how-to/src/project/`).
 
 ---
 

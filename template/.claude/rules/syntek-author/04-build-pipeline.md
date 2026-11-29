@@ -19,7 +19,7 @@ paths:
 > **Template-owned:** never edit it (01 Section 7); `00-project.md` outranks it (01 Section 9).
 
 Markdown<: if DOC_TYPE == 'business' :> and LaTeX<: endif :> in `src/` folders is the only writing surface (the guide in
-`how-to/src/` is the template's, never the work); everything else is an export. The `Makefile` at
+`how-to/src/` is never the work, its `project/` chapters included); everything else is an export. The `Makefile` at
 the root is the single entry point, and `make help` lists every target with its one-line
 description. **Where this file and `make help` disagree, `make help` is right**, and this file is
 reported to the author as stale.
@@ -203,10 +203,11 @@ or a path that ends in it. **`SECTION=<slug>`** narrows `make compare` to one se
   opens the output, and reports what it found. A build that succeeded is not a proof that was read.
 - **Never hand over a lossy conversion as the deliverable.** If a conversion drops a table, a
   footnote or a cross-reference, report it rather than ship it.
-- **Keep the tooling minimal.** Every script in `tooling/` uses the Python standard library only
+- **Keep the tooling minimal.** Every script the template ships in `tooling/` uses the Python standard library only
   (Python 3.14 or later), and any data file a script reads is TOML.<: if DOC_TYPE == 'fiction' and INCLUDE_CONLANG :> The one exception is
   `tooling/font.py`, which declares fontTools inline and runs through `uv run`, so nothing is
   installed globally.<: endif :> Resist turning the pipeline into a project of its own.
+  `tooling/local/` is the author's: nothing loads from it, and this rule does not reach it.
 
 ---
 

@@ -13,7 +13,7 @@
 #                    nothing else (Section 3.3), because anything else in them is the template
 #                    writing into the author's space.
 #
-#                    Twenty-six checks:
+#                    Twenty-eight checks:
 #                      1. Every DESIGN.md seed is listed in copier.yml's _skip_if_exists.
 #                      2. Every _skip_if_exists entry names a file under template/.
 #                      3. Every seed-once example has its copy-only _exclude line, gated
@@ -35,7 +35,9 @@
 #                         for byte the 1308 shared bytes .agents/mcp_config.json also holds; in a
 #                         render it parses to the same servers.
 #                     11. A pair-only folder holds something other than its pair, a nested
-#                         .gitignore, a declared seed or a seed-once example.
+#                         .gitignore, a declared seed or a seed-once example (D62's
+#                         how-to/src/project/, how-to/workflows/local/ and tooling/local/ among
+#                         them).
 #                     12. .claude/settings.json breaks DESIGN.md Section 4.1: model opus,
 #                         autoCompactEnabled false, idleCompaction false (an idle compaction
 #                         fires PreCompact auto, which the hook blocks, so it stays off even
@@ -93,7 +95,8 @@
 #                         coding agents' entrypoints, the .agents/skills link, Antigravity's
 #                         .agents/mcp_config.json, the client settings; D51: the shared skills,
 #                         hooks and handoffs pair; D56: the guide guard and the shared how-to
-#                         files) has its anchored
+#                         files, D62's two local pairs among them; D62: this template's own
+#                         tooling/local/ pair, _common.sh SA_OWN_REFRESH) has its anchored
 #                         _skip_if_exists line, its _exclude line gated
 #                         "_copier_operation == 'update'", and a file (or, for .agents/skills, a
 #                         link) under template/. Without the skip a copy overwrites the author's
@@ -114,7 +117,9 @@
 #                     21. The shared working practice (D51) and the shared how-to files (D56):
 #                         every shared skill, hook (the guide guard among them), handoffs file
 #                         and shared how-to file (check 18 holds each to its copy-only lines) is
-#                         listed in migrations/family-refresh.json, which lists nothing else;
+#                         listed in migrations/family-refresh.json, which lists nothing else
+#                         but this template's own refreshed files (the tooling/local/ pair,
+#                         D62, refreshed but never family-shared);
 #                         each hook is
 #                         executable under template/ (Copier compares the bit, so a copy over the
 #                         sibling's 755 copy would conflict); and no _skip_if_exists or
@@ -153,15 +158,21 @@
 #                         other than the shared how-to files. Each how-to folder also holds this
 #                         template's own files under its syntek-author/ folder, which stay
 #                         template-owned: a folder line would freeze or hide them, and an
-#                         update would never restore them.
+#                         update would never restore them. The pairs of the project's own
+#                         folders (how-to/src/project/, how-to/workflows/local/; D62) are shared
+#                         how-to files; a line naming either folder still fires, since it would
+#                         exclude or freeze the owner's own files there.
 #                     26. The guide guard in the seed (D56), the first problem of: the seed
 #                         .claude/settings.json has exactly one PreToolUse entry whose command
 #                         names .claude/hooks/how-to-read-only.sh; that entry's matcher is
 #                         Edit|Write|MultiEdit|NotebookEdit, with one hook of type command,
 #                         its command exactly the self-locating form that exits 0 where there
 #                         is no git root or no script, and timeout 10; it equals the entry
-#                         migrations/family-refresh.json offers; permissions.deny holds
-#                         Edit(/how-to/**) directly after Edit(build/**). Read in a render, and
+#                         migrations/family-refresh.json offers; permissions.deny holds D62's
+#                         six guide denies (_common.sh SA_HOWTO_DENY) directly after
+#                         Edit(build/**), together and in order; it does not hold the old
+#                         Edit(/how-to/**), which would shut the project's own how-to folders.
+#                         Read in a render, and
 #                         in the template with its gates removed. The guard's executable bit is
 #                         check 21's.
 #                     27. The seed .gitignore ignores the handoff hooks' markers (D29): `git
@@ -324,7 +335,7 @@ static_checks() {
   while IFS=$'\t' read -r cond path; do
     [[ "$(norm_expr "$cond")" == "$SA_COPY_ONLY_GATE" ]] && on_update["$path"]=1
   done < <(exclude_gates "$COPIER")
-  for s in $SA_COPY_ONLY $SA_SHARED_REFRESH; do
+  for s in $SA_COPY_ONLY $SA_SHARED_REFRESH $SA_OWN_REFRESH; do
     [[ -n "${skip[$s]:-}" ]] || finding "check 18 — the copy-only $s is not in _skip_if_exists — a copy over a project overwrites the author's file"
     [[ -n "${on_update[$s]:-}" ]] || finding "check 18 — the copy-only $s has no _exclude line gated on the update — an update re-renders it, or brings back a deleted one"
     [[ -e "$TPL/$s" || -L "$TPL/$s" ]] || finding "check 18 — the copy-only $s is not under template/"
@@ -356,12 +367,12 @@ static_checks() {
   local listed d
   listed="$(python3 -c 'import json,sys; print(" ".join(sorted(json.load(open(sys.argv[1])).get("refresh") or [])))' "$SA_ROOT/$REFRESH_DATA" 2>/dev/null || printf '?')"
   # shellcheck disable=SC2086  # one word per path
-  [[ "$listed" == "$(printf '%s\n' $SA_SHARED_REFRESH | LC_ALL=C sort | paste -sd' ' -)" ]] \
-    || finding "check 21 — $REFRESH_DATA does not refresh exactly the shared working practice and how-to files (it lists: ${listed:-nothing}) — a file it leaves out is never refreshed"
+  [[ "$listed" == "$(printf '%s\n' $SA_SHARED_REFRESH $SA_OWN_REFRESH | LC_ALL=C sort | paste -sd' ' -)" ]] \
+    || finding "check 21 — $REFRESH_DATA does not refresh exactly the shared working practice and how-to files and this template's own refreshed files (it lists: ${listed:-nothing}) — a file it leaves out is never refreshed"
   for s in $SA_SHARED_HOOKS; do
     [[ ! -f "$TPL/$s" || -x "$TPL/$s" ]] || finding "check 21 — template/$s is not executable (mode 755) — a copy over the sibling's copy would see a conflict"
   done
-  for s in $SA_SHARED_REFRESH; do
+  for s in $SA_SHARED_REFRESH $SA_OWN_REFRESH; do
     d="${s%/*}"
     while [[ "$d" == */* || -n "$d" ]]; do
       if [[ -n "${skip[$d]:-}" || -n "${on_update[$d]:-}" ]]; then
@@ -378,7 +389,9 @@ static_checks() {
 
   # ── 25. No folder lines under how-to/ (D56) ─────────────────────────────────
   # Only the shared how-to files are copy-only; every other how-to path is template-owned and
-  # restored on update, so neither list may name /how-to or anything else under it.
+  # restored on update, so neither list may name /how-to or anything else under it. The pairs of
+  # the project's own folders (D62) are shared how-to files; a folder line for either folder
+  # would exclude, or freeze, the owner's own files there, so it fires too.
   local -A howto_shared=()
   for s in $SA_SHARED_HOWTO; do howto_shared["$s"]=1; done
   for s in "${!skip[@]}"; do
@@ -524,9 +537,10 @@ PY
 
 # The guide guard in a settings.json (check 26): the first problem, or nothing (D56).
 guide_guard_problem() { # $1 = settings.json, $2 = family-refresh.json
-  python3 - "$1" "$2" "$SA_HOWTO_GUARD" "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" <<'PY'
+  python3 - "$1" "$2" "$SA_HOWTO_GUARD" "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'PY'
 import json, sys
-path, refresh, script, matcher, cmd, deny = sys.argv[1:7]
+path, refresh, script, matcher, cmd, deny, old = sys.argv[1:8]
+six = deny.split()
 try:
     data = json.load(open(path, encoding="utf-8"))
 except Exception:
@@ -555,8 +569,10 @@ elif mine[0] != want:
 elif offered is not None and mine[0] not in offered:
     print(f"wires the guide guard otherwise than migrations/family-refresh.json offers it — the refresh adds an entry only where the "
           f"new render's settings.json holds that entry, so an existing project would never be offered it")
-elif "Edit(build/**)" not in denies or denies.index("Edit(build/**)") + 1 >= len(denies) or denies[denies.index("Edit(build/**)") + 1] != deny:
-    print(f"does not deny {deny} directly after Edit(build/**) (DESIGN.md D56: one anchored Edit rule covers every file-writing tool)")
+elif "Edit(build/**)" not in denies or denies[denies.index("Edit(build/**)") + 1:denies.index("Edit(build/**)") + 1 + len(six)] != six:
+    print(f"does not deny {deny} directly after Edit(build/**), together and in that order (DESIGN.md D62: anchored Edit rules cover every file-writing tool)")
+elif old in denies:
+    print(f"still denies {old} — a deny always wins, so it shuts the project's own how-to folders (DESIGN.md D62)")
 PY
 }
 
@@ -903,13 +919,13 @@ write_fixture() { # $1 = repo root
   {
     printf '_exclude:\n  - .git\n'
     for s in $SA_EXAMPLES; do printf '  - "<: if %s :>/%s<: endif :>"\n' "$SA_EXAMPLE_GATE" "$s"; done
-    for s in $SA_COPY_ONLY $SA_COPY_ONLY_DIRS $SA_SHARED_REFRESH; do printf '  - "<: if %s :>/%s<: endif :>"\n' "$SA_COPY_ONLY_GATE" "$s"; done
+    for s in $SA_COPY_ONLY $SA_COPY_ONLY_DIRS $SA_SHARED_REFRESH $SA_OWN_REFRESH; do printf '  - "<: if %s :>/%s<: endif :>"\n' "$SA_COPY_ONLY_GATE" "$s"; done
     printf '_skip_if_exists:\n'
-    for s in $SA_SEEDS $SA_COPY_ONLY $SA_SHARED_REFRESH; do printf '  - /%s\n' "$s"; done
+    for s in $SA_SEEDS $SA_COPY_ONLY $SA_SHARED_REFRESH $SA_OWN_REFRESH; do printf '  - /%s\n' "$s"; done
     printf 'PROJECT_NAME:\n  type: str\n'
   } > "$r/copier.yml"
   for s in $SA_SEEDS; do mkdir -p "$(dirname "$t/$s")"; printf '# %s\n' "${s##*/}" > "$t/$s"; done
-  for s in $SA_COPY_ONLY $SA_SHARED_REFRESH; do
+  for s in $SA_COPY_ONLY $SA_SHARED_REFRESH $SA_OWN_REFRESH; do
     [[ "$s" == .agents/skills ]] && continue
     mkdir -p "$(dirname "$t/$s")"; printf '{}\n' > "$t/$s"
   done
@@ -917,7 +933,7 @@ write_fixture() { # $1 = repo root
   # This template's own how-to folders (D56), template-owned: a chapter in each.
   for s in $SA_HOWTO_OWN; do mkdir -p "$t/$s"; printf '# A chapter — of this template\n' > "$t/$s/01-a.md"; done
   mkdir -p "$r/migrations"
-  python3 - "$r/$REFRESH_DATA" "$SA_SHARED_REFRESH" "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" "$t/$CH12" <<'JSON'
+  python3 - "$r/$REFRESH_DATA" "$SA_SHARED_REFRESH $SA_OWN_REFRESH" "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" "$t/$CH12" <<'JSON'
 import json, sys
 hook = lambda name, arg="": [{"type": "command", "command": f"bash .claude/hooks/{name}{arg}"}]
 json.dump({"format": 1, "template": "syntek-author", "refresh": sys.argv[2].split(), "restore": ["how-to"],
@@ -926,7 +942,7 @@ json.dump({"format": 1, "template": "syntek-author", "refresh": sys.argv[2].spli
                                   "PreToolUse": [{"matcher": sys.argv[3], "hooks": [{"type": "command", "command": sys.argv[4], "timeout": 10}]}],
                                   "SessionStart": [{"matcher": "compact", "hooks": hook("pre-compact-handoff.sh", " compacted")}],
                                   "UserPromptSubmit": [{"hooks": hook("context-threshold-handoff.sh")}]},
-                        "permissions": {"deny": [sys.argv[5]], "ask": []},
+                        "permissions": {"deny": sys.argv[5].split(), "ask": []},
                         "autoCompactEnabled": False, "idleCompaction": False, "outputStyle": "Concise"}}, open(sys.argv[1], "w"), indent=2)
 d = json.load(open(sys.argv[1]))["settings"]["hooks"]
 lines = ['"command": %s,' % json.dumps(h["command"]) for ev in ("UserPromptSubmit", "PreCompact", "SessionStart") for e in d[ev] for h in e["hooks"]]
@@ -985,7 +1001,7 @@ EOF
   printf '%s' "$SA_MCP_SHARED" > "$t/.mcp.json"
   # The seed settings.json: the D29 hooks as family-refresh.json offers them, D54's deny and asks,
   # the data-root guard as the first PreToolUse entry (D50), and the guide guard as the second,
-  # with its deny straight after Edit(build/**) (D56).
+  # with its six denies straight after Edit(build/**) (D56, D62).
   python3 - "$t/.claude/settings.json" "$SA_GUARD_MATCHER" "$SA_GUARD_CMD" "$SA_MCP_DENY" "$SA_MCP_ASKS" \
     "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" <<'JSON'
 import json, sys
@@ -998,7 +1014,7 @@ json.dump({"model": "opus", "autoCompactEnabled": False, "idleCompaction": False
                      "SessionStart": [{"matcher": "compact", "hooks": hook("bash .claude/hooks/pre-compact-handoff.sh compacted")}],
                      "PreToolUse": [{"matcher": matcher, "hooks": [{"type": "command", "command": guard, "timeout": 10}]},
                                     {"matcher": gmatcher, "hooks": [{"type": "command", "command": gcmd, "timeout": 10}]}]},
-           "permissions": {"deny": ["AskUserQuestion", "Edit(**/*.pdf)", "Edit(build/**)", gdeny, deny], "ask": asks.split(),
+           "permissions": {"deny": ["AskUserQuestion", "Edit(**/*.pdf)", "Edit(build/**)", *gdeny.split(), deny], "ask": asks.split(),
                            "allow": ["Bash(make *)"]}},
           open(path, "w", encoding="utf-8"), indent=2)
 JSON
@@ -1107,7 +1123,16 @@ self_test() {
   probe_clean "family-refresh.json may list the guide guard's PreToolUse entry (D56)"
   cp "$COPIER" "$tmp/c"; sed -i 's#^_skip_if_exists:$#&\n  - /how-to/src/TEMPLATE-GUIDE/syntek-author#' "$COPIER"; SA_SETS_FOR=""
   probe "check 25 fires on a folder line under how-to/" "check 25 — _skip_if_exists names /how-to/src/TEMPLATE-GUIDE/syntek-author"
+  cp "$tmp/c" "$COPIER"; sed -i "s#^_skip_if_exists:\$#  - \"<: if _copier_operation == 'update' :>/how-to/src/project/notes.md<: endif :>\"\n&#" "$COPIER"; SA_SETS_FOR=""
+  probe "check 25 fires on an update-gated line for an owner's file in a project's own how-to folder" "check 25 — an _exclude line gated on the update names /how-to/src/project/notes.md"
   cp "$tmp/c" "$COPIER"; SA_SETS_FOR=""
+  grep -vxF "  - /${SA_OWN_REFRESH%% *}" "$tmp/c" > "$COPIER"; SA_SETS_FOR=""
+  probe "check 18 fires when the tooling/local pair loses its skip line" "check 18 — the copy-only ${SA_OWN_REFRESH%% *} is not in _skip_if_exists"
+  cp "$tmp/c" "$COPIER"; SA_SETS_FOR=""
+  cp "$SA_ROOT/$REFRESH_DATA" "$tmp/rd2"
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["refresh"].remove(sys.argv[2].split()[1]); json.dump(d,open(sys.argv[1],"w"),indent=2)' "$SA_ROOT/$REFRESH_DATA" "$SA_OWN_REFRESH"
+  probe "check 21 fires when family-refresh.json leaves the tooling/local pair out" "check 21 — $REFRESH_DATA does not refresh exactly"
+  cp "$tmp/rd2" "$SA_ROOT/$REFRESH_DATA"
   mv "$t/planning/src/units/example-proposal.md" "$tmp/h"
   probe "check 4 fires when an example is missing" "check 4"
   mv "$tmp/h" "$t/planning/src/units/example-proposal.md"
@@ -1125,6 +1150,10 @@ self_test() {
   printf '{"mcpServers": {"elevenlabs": {}}}\n' > "$t/.mcp.json";  probe "check 10 fires on a server in .mcp.json" "check 10 — .mcp.json is not byte for byte the two D54 servers"; printf '%s' "$SA_MCP_SHARED" > "$t/.mcp.json"
   printf '# a handoff\n' > "$t/handoffs/HANDOFF-X-01-01-2027.md";  probe "check 11 fires on a file in a pair-only folder" "check 11 — handoffs/HANDOFF-X"; rm -f "$t/handoffs/HANDOFF-X-01-01-2027.md"
   mkdir -p "$t/learning/a-topic";                                   probe "check 11 fires on a sub-folder in a pair-only folder" "check 11 — learning/a-topic/"; rmdir "$t/learning/a-topic"
+  # D62: the project's own folders ship only their pairs.
+  printf '# A chapter\n' > "$t/how-to/src/project/01-mine.md";         probe "check 11 fires on a file in how-to/src/project/" "check 11 — how-to/src/project/01-mine.md"; rm -f "$t/how-to/src/project/01-mine.md"
+  mkdir -p "$t/how-to/workflows/local/01-mine";                      probe "check 11 fires on a procedure folder in how-to/workflows/local/" "check 11 — how-to/workflows/local/01-mine/"; rmdir "$t/how-to/workflows/local/01-mine"
+  printf 'print(1)\n' > "$t/tooling/local/mine.py";                  probe "check 11 fires on a script in tooling/local/" "check 11 — tooling/local/mine.py"; rm -f "$t/tooling/local/mine.py"
   cp "$t/.claude/settings.json" "$tmp/h"
   # The refresh data offers the same value, so only check 12's rule (false, D29) is broken.
   cp "$SA_ROOT/$REFRESH_DATA" "$tmp/rd"
@@ -1152,8 +1181,19 @@ self_test() {
   settings_edit 'd["hooks"]["PreToolUse"][1]["hooks"][0]["timeout"] = 5'
   probe "check 26 fires when the guide guard's timeout changes" "check 26 — .claude/settings.json does not wire the guide guard exactly"
   cp "$tmp/h" "$t/.claude/settings.json"
-  settings_edit 'x = d["permissions"]["deny"]; x.remove(sys.argv[2]); x.insert(x.index("Edit(build/**)"), sys.argv[2])' "$SA_HOWTO_DENY"
-  probe "check 26 fires when the guide's deny is not straight after Edit(build/**)" "check 26 — .claude/settings.json does not deny $SA_HOWTO_DENY directly after Edit(build/**)"
+  settings_edit 'x = d["permissions"]["deny"]; r = sys.argv[2].split()[0]; x.remove(r); x.insert(x.index("Edit(build/**)"), r)' "$SA_HOWTO_DENY"
+  probe "check 26 fires when the guide's denies are not straight after Edit(build/**)" "check 26 — .claude/settings.json does not deny $SA_HOWTO_DENY directly after Edit(build/**), together and in that order"
+  cp "$tmp/h" "$t/.claude/settings.json"
+  settings_edit 'x = d["permissions"]["deny"]; i = x.index(sys.argv[2].split()[2]); x[i], x[i + 1] = x[i + 1], x[i]' "$SA_HOWTO_DENY"
+  probe "check 26 fires when the guide's six denies lose their order" "check 26 — .claude/settings.json does not deny $SA_HOWTO_DENY directly after Edit(build/**), together and in that order"
+  cp "$tmp/h" "$t/.claude/settings.json"
+  cp "$SA_ROOT/$REFRESH_DATA" "$tmp/rd"
+  settings_edit 'd["permissions"]["deny"].remove(sys.argv[2].split()[5])' "$SA_HOWTO_DENY"
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["settings"]["permissions"]["deny"].remove(sys.argv[2].split()[5]); json.dump(d,open(sys.argv[1],"w"),indent=2)' "$SA_ROOT/$REFRESH_DATA" "$SA_HOWTO_DENY"
+  probe "check 26 fires when the seed lacks one of the guide's six denies" "check 26 — .claude/settings.json does not deny $SA_HOWTO_DENY directly after Edit(build/**), together and in that order"
+  cp "$tmp/h" "$t/.claude/settings.json"; cp "$tmp/rd" "$SA_ROOT/$REFRESH_DATA"
+  settings_edit 'd["permissions"]["deny"].append(sys.argv[2])' "$SA_HOWTO_DENY_OLD"
+  probe "check 26 fires when the seed still denies the old guide rule" "check 26 — .claude/settings.json still denies $SA_HOWTO_DENY_OLD"
   cp "$tmp/h" "$t/.claude/settings.json"
   settings_edit 'd["hooks"]["PreToolUse"][0]["matcher"] = "Edit|Write"'
   probe "check 12 fires when the guard misses the search tools" "check 12 — .claude/settings.json wires its PreToolUse entry for 'Edit|Write'"

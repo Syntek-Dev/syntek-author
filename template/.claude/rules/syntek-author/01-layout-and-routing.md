@@ -25,11 +25,11 @@ than restating it.
 <: endif :><: if DOC_TYPE != 'business' and INCLUDE_PROPOSAL :>| `proposal/` | production | The package that sells the book: <: if DOC_TYPE == 'theology' :>book proposal, endorsements, sample<: else :>query letter, synopses, comparable titles, submissions, sample<: endif :> |
 <: endif :><: if DOC_TYPE == 'fiction' :>| `world/` | production | The story bible: characters, places, the names register<: if DOC_TYPE == 'fiction' and INCLUDE_WORLDBUILDING :>, peoples, cultures, world history and creatures<: endif :><: if DOC_TYPE == 'fiction' and INCLUDE_CONLANG :>, constructed languages<: endif :> |
 <: endif :>| `standards/` | supporting | The rules the prose answers to: style, method, risk, verification<: if INCLUDE_REFERENCES :>, referencing<: endif :><: if DOC_TYPE == 'business' :>, brand<: endif :> |
-| `tooling/` | supporting | The build: Pandoc metadata and the house filter, the LaTeX house files, the scripts behind `make`, and this project's build settings (`tooling/project.mk`) |
+| `tooling/` | supporting | The build: Pandoc metadata and the house filter, the LaTeX house files, the scripts behind `make`, this project's build settings (`tooling/project.mk`) and its own scripts (`tooling/local/`) |
 | `handoffs/` | working | Session bridges written by the `handoff` skill; pruned once the work resumes |
 | `learning/` | working | The `teach` workspace, shared with any companion template's teaching skill, each keeping its own topics (`learning/CONTEXT.md`); nothing in it is the work |
 | `assets/` | working | Images and other binaries the work uses |
-| `how-to/` | reference | The user guide: shared chapters, and this template's guides, chapters and procedures in `how-to/docs/syntek-author/`, `how-to/src/TEMPLATE-GUIDE/syntek-author/` and `how-to/workflows/syntek-author/`; read, never produced in, and read-only |
+| `how-to/` | reference | The user guide: shared chapters, and this template's guides, chapters and procedures in `how-to/docs/syntek-author/`, `how-to/src/TEMPLATE-GUIDE/syntek-author/` and `how-to/workflows/syntek-author/`; read, never produced in, and read-only but for the project's own `how-to/src/project/` and `how-to/workflows/local/` |
 <: if DOC_TYPE == 'business' and (DATA_PROVIDER | default('google-drive')) == 'google-drive' and (DATA_STORE | default('repo')) == 'repo' :>| `.github/` | config | The Google Drive push and pull workflows |
 <: endif :>| `build/` | generated | Everything `make` produces; git-ignored, never hand-edited |
 
@@ -40,13 +40,14 @@ than restating it.
 - **Production layers** hold content made through repeatable, multi-step procedures, so each one
   splits into the same sublayers (Section 3). A production layer is where the work happens.
 - **Supporting layers** (`standards/`, `tooling/`) are consulted or run, not produced inside.
-  They stay flat, with topic subfolders; their procedures live in skills.
+  They stay flat, with topic subfolders and `tooling/local/`; their procedures live in skills.
 - **Working folders** (`handoffs/`, `learning/`, `assets/`) sit at the root, outside every build.
   Nothing in `handoffs/` or `learning/` is the work; anything durable they produce graduates to
   `.claude/MEMORY.md`, a unit brief, `research/src/` or `standards/`, and the copy left behind is a
   link, not the answer.
 - **Reference folder** (`how-to/`): the user guide, shared with any companion template; read,
-  never produced in, and read-only (`06-global-rules.md` Section 3).
+  never produced in, and read-only but for its two project folders
+  (`06-global-rules.md` Section 3).
 - **Generated** output (`build/`) is derived from sources and never edited by hand.
 
 ---
@@ -64,10 +65,10 @@ than restating it.
 Template workflow numbers are **frozen and append-only**: a number is never reused or renumbered,
 because other files and the author's habits cite it. Gaps are deliberate. The `run-workflow` skill
 resolves an intent to a procedure: it checks `00-project.md` `## Workflow aliases` first, then
-`workflows/local/`, and every skill that carries out a workflow runs the alias or the same-slug
-local procedure instead, where one exists. **Cite a workflow by its full folder name**
-(`01-draft-a-section`), never by its number alone: a project that kept its own procedures may
-have two folders with one number.
+`workflows/local/` (`how-to/workflows/local/` for the guide's), and every skill that carries out a
+workflow runs the alias or the same-slug local procedure instead, where one exists. **Cite a
+workflow by its full folder name** (`01-draft-a-section`), never by its number alone: a project
+that kept its own procedures may have two folders with one number.
 
 ---
 
@@ -166,8 +167,8 @@ before the template arrived may carry one; obey it there. Section drafts and uni
 | **Seed-if-missing** | creates the file only if it is absent, then never touches it | listed below |
 | **Seed-once example** | ships at generation only; once deleted, stays deleted | the worked example, when one was generated |
 | **Copy-only** | never touches, adds or recreates | the other coding agents' entrypoints, `.agents` and their settings, where generated or added by hand (`.claude/syntek-author-agents.md` lists them) |
-| **Copy-only, family-shared** | never renders or merges; replaces one you have not changed, writes one new in its release that you never had (one you deleted stays deleted), keeps and reports one you edited | the working-practice files: seven skills' `SKILL.md`, the three `.claude/hooks/*.sh` (the guide guard `how-to-read-only.sh` among them) with the `.claude/hooks/` pair, and the `handoffs/` pair, and the `how-to/` container pairs and shared chapters (every `how-to/` file is put back on update where it differs, another template's version excepted) (`02-skills.md` Section 8) |
-| **Author-owned** | never touches | everything you write: `src/` content (never `how-to/src/`), the guides in `docs/project/`, the procedures in `workflows/local/`, and what you put in `handoffs/`, `learning/` and `assets/` (their `CONTEXT.md` and `CLAUDE.md` are template-owned, the `handoffs/` pair family-shared) |
+| **Copy-only, family-shared** | never renders or merges; replaces one you have not changed, writes one new in its release that you never had (one you deleted stays deleted), keeps and reports one you edited | the working-practice files: seven skills' `SKILL.md`, the three `.claude/hooks/*.sh` (the guide guard `how-to-read-only.sh` among them) with the `.claude/hooks/` pair, and the `handoffs/` pair, the `how-to/` container pairs and shared chapters (every `how-to/` file outside `how-to/src/project/` and `how-to/workflows/local/` is put back on update where it differs, another template's version excepted), the pairs of those two folders, and, though not shared, the `tooling/local/` pair (`02-skills.md` Section 8) |
+| **Author-owned** | never touches | everything you write: `src/` content (never `how-to/src/`), the guides in `docs/project/`, the procedures in `workflows/local/` (`how-to/workflows/local/` included), your chapters in `how-to/src/project/`, your scripts in `tooling/local/`, and what you put in `handoffs/`, `learning/` and `assets/` (their `CONTEXT.md` and `CLAUDE.md` are template-owned, the `handoffs/` pair family-shared) |
 
 **Seeds** (yours from the moment they exist; deleting one brings back the empty seed on the next
 update; turning its option off deletes it): `.claude/rules/syntek-author/00-project.md` (this
@@ -214,7 +215,7 @@ Before an update turns an option off, read the list the update prints before it 
 
 <: endif :>**Never edit a template-owned file.** Every update merges the template's changes into the edit,
 leaving a conflict where both changed the same lines, and under `how-to/` puts the template's text back.
-Override instead: a same-named guide in `docs/project/`, a same-slug workflow in `workflows/local/`, a row in
+Override instead: a same-named guide in `docs/project/`, a same-slug workflow in a `workflows/local/` (the guide's included), a row in
 `00-project.md` `## Workflow aliases` or `## Overrides`, or a project rule where `00-project.md` `## Paths` says ('Project rules').
 
 ---

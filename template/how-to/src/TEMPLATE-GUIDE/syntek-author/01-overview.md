@@ -78,6 +78,7 @@ The reading order, by what you want to do, is in `how-to/src/TEMPLATE-GUIDE/synt
 Every technical word is explained where it first appears, or in the glossary at the end of the chapters.
 The guide is read-only: read it, and never edit it, because every update of the template puts its text back.
 Only a template's update, its recovery and the commands an update's report prints change a file there.
+The two exceptions are yours: your own chapters go in `how-to/src/project/`, and your own procedures in `how-to/workflows/local/`.
 To work differently from something it says, `how-to/src/TEMPLATE-GUIDE/syntek-author/09-customising.md` shows where your own way goes.
 
 ## Where the rules live

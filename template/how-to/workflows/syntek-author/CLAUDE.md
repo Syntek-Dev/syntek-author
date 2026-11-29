@@ -14,7 +14,8 @@ these jobs is done the same safe way every time, whoever runs it.
 ## How to work here
 
 - **Routing:** pick by what you want; `run-workflow` checks
-  `.claude/rules/syntek-author/00-project.md` `## Workflow aliases` before this folder.
+  `.claude/rules/syntek-author/00-project.md` `## Workflow aliases`, then
+  `how-to/workflows/local/`, before this folder.
 
 | You want to… | Procedure |
 |---|---|
@@ -31,17 +32,19 @@ these jobs is done the same safe way every time, whoever runs it.
   `STEPS.md`, then work `STEPS.md` in order with `CHECKLIST.md` open.
 - **Definition of done (running):** every checklist item ticked or waived with the author's
   reason; the project committed as the procedure's last step says; nothing under `how-to/`
-  changed except through the template's update, its recovery and the commands its report
-  prints.
+  outside its two project folders changed except through the template's update, its recovery
+  and the commands its report prints.
 
 ## Guardrails
 
 - **Never edit these folders**, even when asked: no session edits, writes, moves or deletes a
-  file under `how-to/` (`.claude/rules/syntek-author/06-global-rules.md` Section 3), and every
-  update puts the procedures back.
-- **The project's own way is an alias.** A procedure this project runs differently is a row in
-  `00-project.md` `## Workflow aliases`, naming the procedure by its full folder path, and the
-  alias wins.
+  file under `how-to/` outside its two project folders, `how-to/src/project/` and
+  `how-to/workflows/local/` (`.claude/rules/syntek-author/06-global-rules.md` Section 3), and
+  every update puts the procedures back.
+- **The project's own way is a procedure of its own.** A procedure this project runs
+  differently is a same-slug procedure in `how-to/workflows/local/`, whatever its number, or a
+  row in `00-project.md` `## Workflow aliases` naming the procedure by its full folder path;
+  either wins.
 - **Never renumber or reuse a number.** Numbering is frozen and append-only.
 - **The author decides.** A step that discards changes, changes an answer, copies files in or
   takes a file out of Git waits for the author's word; a session never runs it on its own

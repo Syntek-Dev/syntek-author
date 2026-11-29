@@ -112,9 +112,10 @@ Replace each with the line below that ends the same way, keeping the spaces at i
 Save the file, and the notice goes; if it is still there, start a new session.
 
 **An edit under `how-to/` is refused.**
-That is by design: the guide is read-only, and a hook refuses every edit there.
-Only a template's update, its recovery and the commands its report prints change a file in `how-to/`.
+That is by design: the guide is read-only, and a hook refuses every edit there outside `how-to/src/project/` and `how-to/workflows/local/`, which are yours.
+Only a template's update, its recovery and the commands its report prints change a template's file in `how-to/`.
 To work differently from the guide, record the difference as `how-to/src/TEMPLATE-GUIDE/syntek-author/09-customising.md` explains.
+Where Claude Code refuses an edit in one of your two folders, your `.claude/settings.json` still holds the old deny `Edit(/how-to/**)`, which the next update replaces unless an allow rule of yours opens `how-to/`.
 
 **An edit under the data root is refused.**
 That is also by design: no session edits a filed copy.

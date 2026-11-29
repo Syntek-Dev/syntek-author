@@ -42,8 +42,9 @@ decides.
   explains it.
 - **Record a departure in `.claude/rules/syntek-author/00-project.md`**, under `## Overrides`
   (a redirect included) or `## Workflow aliases`, never in a chapter.
-- **Never add a chapter here.** The author's own guides and notes go in a layer's
-  `docs/project/`, and procedures in its `workflows/local/`.
+- **Never add a chapter here.** The author's own chapters go in `how-to/src/project/` and
+  procedures about the template in `how-to/workflows/local/`; a layer's own guides go in its
+  `docs/project/`, and its procedures in its `workflows/local/`.
 
 ## Output & naming
 

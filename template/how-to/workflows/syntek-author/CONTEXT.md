@@ -25,15 +25,17 @@ how-to/workflows/syntek-author/
   to confirm before, during and after, each item tagged with its model tier).
 - **Every command runs exactly as written**, from the project's top folder, in bash, zsh or
   another POSIX shell. A value the author chooses is named in the sentence before the command.
-- **Numbers are frozen and append-only**, counted from 01 in this folder. There is no
-  `workflows/local/` here.
-- **`run-workflow` routes these** after the production layers' workflows, and never another
-  template's folder under `how-to/workflows/`.
+- **Numbers are frozen and append-only**, counted from 01 in this folder. The project's own
+  procedures sit beside it in `how-to/workflows/local/`, where a same-slug one replaces one of
+  these, whatever its number.
+- **`run-workflow` routes these** after the production layers' workflows and after
+  `how-to/workflows/local/`, and never another template's folder under `how-to/workflows/`.
 
 **Ownership.** Every file here is syntek-author's: template-owned, written by Copier, and put
 back by every update where it differs, your edits and deletions included; what you had stays in
-Git. This project's own way of doing one of these jobs is a row in
-`.claude/rules/syntek-author/00-project.md` `## Workflow aliases`, never an edit here.
+Git. This project's own way of doing one of these jobs is a procedure in
+`how-to/workflows/local/` with its slug (or a row in
+`.claude/rules/syntek-author/00-project.md` `## Workflow aliases`), never an edit here.
 
 ## Cross-references
 
@@ -43,5 +45,6 @@ Git. This project's own way of doing one of these jobs is a row in
   `how-to/src/TEMPLATE-GUIDE/agent-clients-and-mcp.md` and
   `how-to/src/TEMPLATE-GUIDE/the-data-root.md`: the shared chapters, which explain the
   machinery.
-- `.claude/skills/run-workflow/SKILL.md`: the router, which checks `## Workflow aliases` first.
+- `.claude/skills/run-workflow/SKILL.md`: the router, which checks `## Workflow aliases` first,
+  then `how-to/workflows/local/`.
 - `.claude/syntek-author-agents.md`: the same jobs, for a coding agent other than Claude Code.

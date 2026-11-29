@@ -37,10 +37,10 @@ model: opus
 
 - [ ] Every `CONFLICT` resolved with the author; under `how-to/`, nothing edited, only the `git add` its `RESTORED` entry gives. · _opus_
 - [ ] Every `.rej` file dealt with; under `how-to/`, removed only with the `rm` line the report prints, by the author in their own terminal where Claude Code refuses it. · _sonnet_
-- [ ] `RESTORED` and `LEFT AS IT IS` read with the author and each reason acted on; any departure recorded in `00-project.md`, never in `how-to/`. · _opus_
+- [ ] `RESTORED` and `LEFT AS IT IS` read with the author and each reason acted on; any departure recorded in `00-project.md`, `how-to/workflows/local/` or `how-to/src/project/`, never in the template's files. · _opus_
 - [ ] Every `NOT UPDATED`, `DELETED`, `NOT RESTORED`, `NOT ADDED` and `NOT COMPARED` entry decided with the author; `take` and `restore` run only on their word. · _opus_
 - [ ] The migration output and `git diff` read with the author; the seeds that quote a changed answer edited by hand. · _opus_
-- [ ] Where the update added deny or ask rules, the permissions script run with `--check`, and with `--write` on the author's word. · _sonnet_
+- [ ] Where the update added deny or ask rules, or replaced the guide's deny, the permissions script run with `--check`, and with `--write` on the author's word. · _sonnet_
 
 ## Done When
 

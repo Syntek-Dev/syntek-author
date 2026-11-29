@@ -15,7 +15,7 @@
 #                   runtime (its own answers file, its own rules file, its own skill, and the
 #                   D17 root files as seeds), changes both templates, updates both, and checks.
 #
-#                   Fifty-four checks:
+#                   Sixty checks:
 #                     1. The second template applies over the project without --overwrite —
 #                        nothing it ships collides with what is there.
 #                     2. Both answers files exist, under different names.
@@ -305,6 +305,29 @@
 #                        refs/dummy-media/template holds no path under learning/. Skipped, by
 #                        name, where the template ships no learning/ pair or the repository has
 #                        no migrations/family-update.py (no render record).
+#                   The guide's six denies with two templates (DESIGN.md D62). Both seeds deny
+#                   the six that replace Edit(/how-to/**); the sibling before its own D62
+#                   release (a commit of the dummy whose seed still denies the old rule and whose
+#                   refresh data lists no "supersedes") is followed by its D62 release (the six,
+#                   and the entry, inherited from syntek-author's refresh data):
+#                    55. In both orders of the main flow, and with syntek-author copied before
+#                        the older sibling, each of the six is denied once and the old rule
+#                        never, after both copies (and, where they run, both updates); no copy
+#                        or update in the last order speaks of the swap.
+#                    56. The older sibling first: syntek-author's copy over its settings.json
+#                        puts the six where the old rule stood and removes it, and says
+#                        'replaced in' once.
+#                    57. The sibling's update to its D62 release, with its own "supersedes",
+#                        finds the six there: the deny list unchanged, nothing said.
+#                    58. A rerun of both updates is quiet: settings.json byte for byte, a
+#                        clean tree, the swap never said again, the six once each.
+#                    59. The older sibling first and an allow of the owner's that opens how-to
+#                        (Edit(/how-to/src/project/**)): syntek-author's copy keeps the old
+#                        rule, adds none of the six and says so once; its update says nothing.
+#                    60. The owner's files committed in how-to/src/project/ and
+#                        how-to/workflows/local/ before 56's copy are byte for byte untouched by
+#                        both templates' copies and updates (each restores how-to), and no
+#                        output names them.
 #                   Checks 25, 26, 29–36, 53 and 54 run the resolver, which needs Python at
 #                   _common.sh's SA_PYTHON_MIN or later (its pin refuses an older python3); on
 #                   a python3 without tomllib they are skipped, by name. Every resolver run gets
@@ -554,12 +577,12 @@ d = {"model": "sonnet"}
 if sys.argv[3] != "d48" and os.path.isfile(sys.argv[2]):
     src = json.load(open(sys.argv[2], encoding="utf-8"))
     want = src.get("settings") or {}
-    d.update({k: v for k, v in want.items() if k not in ("hooks", "permissions")})
+    d.update({k: v for k, v in want.items() if k not in ("hooks", "permissions", "supersedes")})
     if want.get("hooks"):
         d["hooks"] = want["hooks"]
-    # The guide's deny (D56), where the sibling ships the shared how-to files.
+    # The guide's six denies (D56, D62), where the sibling ships the shared how-to files.
     if any(p.startswith("how-to/") for p in src.get("refresh", [])):
-        d["permissions"] = {"deny": [sys.argv[4]]}
+        d["permissions"] = {"deny": sys.argv[4].split()}
 open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(d, indent="\t") + "\n")
 PY
   # Media's own mode files beside each shared skill (MEDIA-BUSINESS.md and its kind).
@@ -710,6 +733,8 @@ run_flow() { # $1 = syntek-author repo, $2 = work dir
   # The user guide shared by both (D56).
   run_howto_lint "$PROJ" "$w"
   run_howto_flow "$a" "$b" "$w"
+  # The guide's six denies beside a sibling before its own D62 release (D62).
+  run_old_flow "$a" "$b" "$w"
 }
 
 run_checks() {
@@ -756,6 +781,7 @@ run_checks() {
   $D48_RAN && d48_checks
   $PEER_RAN && peer_checks
   howto_checks
+  os_checks
   ln_checks
   return 0
 }
@@ -2207,8 +2233,9 @@ howto_checks() {
   return 0
 }
 
-# The fixture as this release's syntek-author is, for checks 37–42: two shared how-to files and a
-# chapter of its own, the guide guard and its entry, the deny, "restore" in its refresh data, and
+# The fixture as this release's syntek-author is, for checks 37–42 and 55–60: two shared how-to
+# files and a chapter of its own, the guide guard and its entry, the six denies and the
+# "supersedes" entry for the rule they replace (D62), "restore" in its refresh data, and
 # a stand-in Makefile whose lint and flags read how-to/src only under a SCOPE. Commits.
 extend_fixture_howto() { # $1 = fixture template repo
   local t="$1" d="$1/template" own="how-to/src/TEMPLATE-GUIDE/syntek-author/01-overview.md"
@@ -2226,9 +2253,10 @@ extend_fixture_howto() { # $1 = fixture template repo
     $'\t  h=$$(grep -nH \'VERIFY:\' "$$f"); [ -z "$$h" ] || { echo "$$h"; n=$$((n + 1)); }; done; \\' \
     $'\t[ -z "$(STRICT)" ] || [ "$$n" -eq 0 ]' > "$d/Makefile"
   python3 - "$t/copier.yml" "$t/migrations/family-refresh.json" "$d/.claude/settings.json" "$shared $SA_HOWTO_GUARD" \
-    "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" <<'PY' || return 1
+    "$SA_HOWTO_GUARD_MATCHER" "$SA_HOWTO_GUARD_CMD" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'PY' || return 1
 import json, sys
-cy, rf, st, paths, matcher, cmd, deny = sys.argv[1:]
+cy, rf, st, paths, matcher, cmd, deny, old = sys.argv[1:]
+deny = deny.split()
 paths = paths.split()
 lines = open(cy, encoding="utf-8").read().split("\n")
 def after(key, new):
@@ -2242,13 +2270,245 @@ d = json.load(open(rf, encoding="utf-8"))
 d["refresh"] = d.get("refresh", []) + paths
 d["restore"] = ["how-to"]
 d.setdefault("settings", {}).setdefault("hooks", {})["PreToolUse"] = [entry]
+# The six denies offered, and the one rule they replace (D62), as the real refresh data lists them.
+d["settings"].setdefault("permissions", {}).setdefault("deny", []).extend(deny)
+d["settings"]["supersedes"] = [{"key": "permissions.deny", "old": old, "new": deny}]
 json.dump(d, open(rf, "w", encoding="utf-8"), indent=2)
 s = json.load(open(st, encoding="utf-8"))
 s.setdefault("hooks", {})["PreToolUse"] = [entry]
-s.setdefault("permissions", {}).setdefault("deny", []).append(deny)
+s.setdefault("permissions", {}).setdefault("deny", []).extend(deny)
 open(st, "w", encoding="utf-8").write(json.dumps(s, indent=2) + "\n")
 PY
   sa_git "$t" add -A && sa_git "$t" commit -q -m 'fixture: the user guide'
+}
+
+# ── The guide's six denies with two templates (DESIGN.md D62; checks 55–60) ──
+#
+# The seed's one rule for the whole guide, Edit(/how-to/**), is replaced by six that leave the
+# project's own two how-to folders open, and family-refresh.json's "supersedes" swaps it in an
+# existing settings.json. A sibling before its own D62 release (syntek-media before D97) still
+# seeds the old rule and lists no "supersedes"; the dummy's later release seeds the six and lists
+# the entry, as this release's does. Whichever template's script runs first makes the swap; the
+# other finds the six there and says nothing, so a project holding both ends with one copy.
+OS_RAN=false; OS_W=""
+OS_ALLOW="Edit(/how-to/src/project/**)"
+OS_OWN="how-to/src/project/notes.md how-to/workflows/local/01-mine/STEPS.md"
+OS_LINES='^▸ \S+: (replaced in \S+: deny |kept deny \S+ in \S+, because an allow of yours opens |not added to \S+, because you removed deny )'
+declare -A OS=()
+
+# The deny list of a settings.json, as JSON (null where it cannot be read).
+os_deny() { # $1 = settings.json
+  python3 - "$1" <<'PY'
+import json, sys
+try:
+    print(json.dumps(json.load(open(sys.argv[1], encoding="utf-8"))["permissions"]["deny"]))
+except Exception:
+    print("null")
+PY
+}
+# 'ok' where the deny list holds each of the six once and not the old rule; otherwise why.
+os_six_once() { # $1 = settings.json
+  python3 - "$1" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'PY'
+import json, sys
+try:
+    deny = json.load(open(sys.argv[1], encoding="utf-8"))["permissions"]["deny"]
+except Exception as e:
+    print(f"settings.json holds no deny list ({type(e).__name__})"); sys.exit(0)
+bad = [f"{r} {deny.count(r)} time(s)" for r in sys.argv[2].split() if deny.count(r) != 1]
+bad += [f"{sys.argv[3]} {deny.count(sys.argv[3])} time(s)"] if sys.argv[3] in deny else []
+print("ok" if not bad else "settings.json denies " + ", ".join(bad))
+PY
+}
+# 'ok' where the deny list after is the one before with the old rule replaced, in its place, by
+# the six it lacked; otherwise why. Rules the copy added as ordinary entries (the real seed's other
+# denies, offered once each) are left out of the comparison.
+os_swapped() { # $1 = settings.json before, $2 = after
+  python3 - "$1" "$2" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'PY'
+import json, sys
+try:
+    before, after = (json.load(open(p, encoding="utf-8"))["permissions"]["deny"] for p in sys.argv[1:3])
+except Exception as e:
+    print(f"a settings.json holds no deny list ({type(e).__name__})"); sys.exit(0)
+six, old = sys.argv[3].split(), sys.argv[4]
+if old not in before:
+    print(f"the sibling's settings.json does not deny {old}, so the swap was never tested"); sys.exit(0)
+at = before.index(old)
+want = before[:at] + [w for w in six if w not in before] + [r for r in before[at + 1:] if r != old]
+seen = [r for r in after if r in before or r in six or r == old]
+print("ok" if seen == want and len(set(seen)) == len(seen) else f"the deny list is {after}, which holds {seen} of the old and the new rules, not {want}")
+PY
+}
+# 'ok' where the deny list after keeps every rule of the one before, the old rule among them, and
+# holds none of the six; otherwise why.
+os_kept() { # $1 = settings.json before, $2 = after
+  python3 - "$1" "$2" "$SA_HOWTO_DENY" "$SA_HOWTO_DENY_OLD" <<'PY'
+import json, sys
+try:
+    before, after = (json.load(open(p, encoding="utf-8"))["permissions"]["deny"] for p in sys.argv[1:3])
+except Exception as e:
+    print(f"a settings.json holds no deny list ({type(e).__name__})"); sys.exit(0)
+six, old = sys.argv[3].split(), sys.argv[4]
+bad = [f"lost {r}" for r in before if r not in after] + [f"holds {w}" for w in six if w in after]
+bad += [] if old in before else [f"the sibling's settings.json does not deny {old}, so the case was never tested"]
+print("ok" if not bad else f"the deny list is {after}: " + ", ".join(bad))
+PY
+}
+
+run_old_flow() { # $1 = syntek-author snapshot (A_FIRST and its change), $2 = the dummy, $3 = work dir
+  local a="$1" b0="$2" w="$3/os" log="$3/os-flow.log" b="$3/os/b" p f
+  OS=(); OS_RAN=true; OS_W="$w"
+  if ! grep -qF '"supersedes"' "$a/migrations/family-refresh.json" 2>/dev/null; then
+    OS_RAN=false; NOTES+=("checks 56–60 skipped — syntek-author's family-refresh.json lists no \"supersedes\""); return 0
+  fi
+  mkdir -p "$w"
+  # The sibling before its D62 release: the old rule in its seed, no "supersedes" in its data; then
+  # its later release, as the dummy is.
+  git clone -q "$b0" "$b" >>"$log" 2>&1 || die "could not clone $b0"
+  cp "$b/template/.claude/settings.json" "$w/new-seed.json"; cp "$b/migrations/family-refresh.json" "$w/new-data.json"
+  python3 - "$b/template/.claude/settings.json" "$b/migrations/family-refresh.json" "$SA_HOWTO_DENY_OLD" <<'PY'
+import json, sys
+seed, data, old = sys.argv[1:]
+s = json.load(open(seed, encoding="utf-8"))
+s["permissions"] = {"deny": [old]}
+open(seed, "w", encoding="utf-8").write(json.dumps(s, indent="\t") + "\n")
+d = json.load(open(data, encoding="utf-8"))
+d.get("settings", {}).pop("supersedes", None)
+open(data, "w", encoding="utf-8").write(json.dumps(d, indent=2) + "\n")
+PY
+  sa_git "$b" add -A && sa_git "$b" commit -q -m 'the sibling before D62' >>"$log" 2>&1
+  OS[old]="$(git -C "$b" rev-parse HEAD)"
+  cp "$w/new-seed.json" "$b/template/.claude/settings.json"; cp "$w/new-data.json" "$b/migrations/family-refresh.json"
+  sa_git "$b" add -A && sa_git "$b" commit -q -m 'the sibling at D62' >>"$log" 2>&1
+  OS[new]="$(git -C "$b" rev-parse HEAD)"
+  os_bcopy() { "${SA_COPIER[@]}" copy --trust --defaults --vcs-ref="$1" --data "PROJECT_NAME=$SA_RENDER_NAME" "$b" "$2" </dev/null; }
+  os_bupdate() { (cd "$1" && "${SA_COPIER[@]}" update --trust --defaults --vcs-ref="$2" --answers-file "$B_ANSWERS" </dev/null); }
+  os_aupdate() { (cd "$1" && "${SA_COPIER[@]}" update --trust --defaults --vcs-ref=HEAD --answers-file "$SA_ANSWERS_FILE" </dev/null); }
+
+  # o1: the older sibling first, the owner's files in their own folders; syntek-author's copy
+  # swaps; the sibling's D62 release updates; both update again.
+  p="$w/o1"; OS[o1.st]=""
+  os_bcopy "${OS[old]}" "$p" >>"$log" 2>&1 || OS[o1.st]+="sibling copy $? "
+  for f in $OS_OWN; do mkdir -p "$(dirname "$p/$f")"; printf '# Mine\n\nMy own %s.\n' "$f" > "$p/$f"; done
+  commit_all "$p" 'the sibling before D62, and my own files'
+  # shellcheck disable=SC2086  # one word per path
+  OS[o1.own]="$(cd "$p" && sha1sum $OS_OWN 2>/dev/null)"
+  cp "$p/.claude/settings.json" "$w/o1-0.json" 2>>"$log" || true
+  a_copy_at "$a" "$A_FIRST" "$p" >"$w/o1-a.log" 2>&1 || OS[o1.st]+="syntek-author copy $? "
+  cp "$p/.claude/settings.json" "$w/o1-1.json" 2>>"$log" || true
+  commit_all "$p" 'syntek-author second'
+  os_bupdate "$p" "${OS[new]}" >"$w/o1-b.log" 2>&1 || OS[o1.st]+="sibling update $? "
+  cp "$p/.claude/settings.json" "$w/o1-2.json" 2>>"$log" || true
+  commit_all "$p" 'the sibling at D62'
+  os_aupdate "$p" >"$w/o1-a2.log" 2>&1 || OS[o1.st]+="syntek-author update $? "
+  commit_all "$p" 'syntek-author updated'
+  os_bupdate "$p" "${OS[new]}" >"$w/o1-b2.log" 2>&1 || OS[o1.st]+="sibling rerun $? "
+  cp "$p/.claude/settings.json" "$w/o1-3.json" 2>>"$log" || true
+  OS[o1.dirty]="$(git -C "$p" status --porcelain)"
+  # o2: syntek-author first, the older sibling second, then both updates.
+  p="$w/o2"; OS[o2.st]=""
+  a_copy_at "$a" "$A_FIRST" "$p" >>"$log" 2>&1 || OS[o2.st]+="syntek-author copy $? "
+  commit_all "$p" 'syntek-author first'
+  os_bcopy "${OS[old]}" "$p" >"$w/o2-b.log" 2>&1 || OS[o2.st]+="sibling copy $? "
+  commit_all "$p" 'the sibling before D62, second'
+  os_aupdate "$p" >"$w/o2-a.log" 2>&1 || OS[o2.st]+="syntek-author update $? "
+  commit_all "$p" 'syntek-author updated'
+  os_bupdate "$p" "${OS[old]}" >"$w/o2-b2.log" 2>&1 || OS[o2.st]+="sibling update $? "
+  cp "$p/.claude/settings.json" "$w/o2.json" 2>>"$log" || true
+  # o3: the older sibling first, an allow of the owner's that opens how-to; syntek-author's copy
+  # keeps the old rule and says so once; its update is silent.
+  p="$w/o3"; OS[o3.st]=""
+  os_bcopy "${OS[old]}" "$p" >>"$log" 2>&1 || OS[o3.st]+="sibling copy $? "
+  python3 - "$p/.claude/settings.json" "$OS_ALLOW" <<'PY' >>"$log" 2>&1 || OS[o3.st]+="allow 1 "
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+d.setdefault("permissions", {}).setdefault("allow", []).append(sys.argv[2])
+open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(d, indent="\t") + "\n")
+PY
+  commit_all "$p" 'the sibling before D62, and my allow'
+  cp "$p/.claude/settings.json" "$w/o3-0.json" 2>>"$log" || true
+  a_copy_at "$a" "$A_FIRST" "$p" >"$w/o3-a.log" 2>&1 || OS[o3.st]+="syntek-author copy $? "
+  cp "$p/.claude/settings.json" "$w/o3-1.json" 2>>"$log" || true
+  commit_all "$p" 'syntek-author second'
+  os_aupdate "$p" >"$w/o3-a2.log" 2>&1 || OS[o3.st]+="syntek-author update $? "
+  cp "$p/.claude/settings.json" "$w/o3-2.json" 2>>"$log" || true
+  cat "$w"/o[123]*.log >>"$log" 2>/dev/null || true
+  return 0
+}
+
+os_checks() {
+  local L f r n v
+  # 55. Both orders of the main flow, and syntek-author before the older sibling: each of the six
+  # once, the old rule none.
+  if [[ "$A_UPDATE" -eq 0 && "$B_UPDATE" -eq 0 && -f "$PROJ/.claude/settings.json" ]]; then
+    v="$(os_six_once "$PROJ/.claude/settings.json")"
+    [[ "$v" == ok ]] || finding "check 55 — [author-first] after both copies and both updates, $v"
+  fi
+  if $MF_RAN && [[ "$MF_A_COPY" -eq 0 && "$MF_B_COPY" -eq 0 ]]; then
+    v="$(os_six_once "$MF/.claude/settings.json")"
+    [[ "$v" == ok ]] || finding "check 55 — [media-first] after both copies, $v"
+  fi
+  $OS_RAN || return 0
+  if [[ -z "${OS[o2.st]}" ]]; then
+    v="$(os_six_once "$OS_W/o2.json")"
+    if [[ "$v" != ok ]]; then
+      finding "check 55 — [author-first, a sibling before D62 second] after both copies and both updates, $v"
+    elif grep -qE "$OS_LINES" "$OS_W"/o2-*.log; then
+      finding "check 55 — [author-first, a sibling before D62 second] a copy or an update spoke of the swap, where syntek-author's seed already held the six"
+    fi
+  else
+    finding "check 55 — [author-first, a sibling before D62 second] a stage failed (${OS[o2.st]% })"
+  fi
+  L="[a sibling before D62 first]"
+  if [[ -n "${OS[o1.st]}" ]]; then
+    finding "check 56 — $L a stage failed (${OS[o1.st]% })"
+  else
+    # 56. syntek-author's copy over the older sibling's settings.json makes the swap, said once.
+    v="$(os_swapped "$OS_W/o1-0.json" "$OS_W/o1-1.json")"; n="$(grep -cE "$OS_LINES" "$OS_W/o1-a.log" || true)"
+    if [[ "$v" != ok ]]; then
+      finding "check 56 — $L syntek-author's copy: $v"
+    elif [[ "$n" -ne 1 ]] || ! grep -qF "▸ syntek-author: replaced in .claude/settings.json: deny $SA_HOWTO_DENY_OLD by " "$OS_W/o1-a.log"; then
+      finding "check 56 — $L syntek-author's copy did not say once that it replaced deny $SA_HOWTO_DENY_OLD ($n line(s))"
+    fi
+    # 57. The sibling's D62 release finds the six there: no change to the list, nothing said.
+    if [[ "$(os_deny "$OS_W/o1-2.json")" != "$(os_deny "$OS_W/o1-1.json")" ]]; then
+      finding "check 57 — $L the sibling's update to its D62 release changed the deny list: $(os_deny "$OS_W/o1-2.json")"
+    elif grep -qE "$OS_LINES" "$OS_W/o1-b.log"; then
+      finding "check 57 — $L the sibling's update to its D62 release spoke of the swap syntek-author had made"
+    fi
+    # 58. A rerun of both is quiet.
+    if ! cmp -s "$OS_W/o1-2.json" "$OS_W/o1-3.json" || [[ -n "${OS[o1.dirty]}" ]]; then
+      finding "check 58 — $L the rerun of both updates was no no-op ($(printf '%s\n' "${OS[o1.dirty]}" | grep -c . || true) path(s) changed)"
+    elif grep -qE "$OS_LINES" "$OS_W/o1-a2.log" "$OS_W/o1-b2.log"; then
+      finding "check 58 — $L the rerun of both updates spoke of the swap again"
+    elif [[ "$(os_six_once "$OS_W/o1-3.json")" != ok ]]; then
+      finding "check 58 — $L after both updates, $(os_six_once "$OS_W/o1-3.json")"
+    fi
+    # 60. The owner's files in the project's own two how-to folders: untouched by both templates'
+    # copies and updates, and named in none of their outputs.
+    r=""; for f in $OS_OWN; do if grep -qF "$f" "$OS_W"/o1-*.log; then r+=" $f"; fi; done
+    # shellcheck disable=SC2086  # one word per path
+    if [[ "$(cd "$OS_W/o1" && sha1sum $OS_OWN 2>/dev/null)" != "${OS[o1.own]}" ]]; then
+      finding "check 60 — $L a copy or an update changed or removed a file of the owner's in how-to/src/project/ or how-to/workflows/local/"
+    elif [[ -n "$r" ]]; then
+      finding "check 60 — $L a copy or an update names a file of the owner's own how-to folders:$r"
+    fi
+  fi
+  # 59. An allow of the owner's that opens how-to: the old rule kept, the six never added, said
+  # once by the copy and never by the update.
+  L="[a sibling before D62 first, an allow that opens how-to]"
+  if [[ -n "${OS[o3.st]}" ]]; then
+    finding "check 59 — $L a stage failed (${OS[o3.st]% })"
+  elif [[ "$(os_kept "$OS_W/o3-0.json" "$OS_W/o3-1.json")" != ok ]]; then
+    finding "check 59 — $L after syntek-author's copy, $(os_kept "$OS_W/o3-0.json" "$OS_W/o3-1.json")"
+  elif [[ "$(os_deny "$OS_W/o3-2.json")" != "$(os_deny "$OS_W/o3-1.json")" ]]; then
+    finding "check 59 — $L syntek-author's update changed the deny list: $(os_deny "$OS_W/o3-1.json") → $(os_deny "$OS_W/o3-2.json")"
+  elif [[ "$(grep -cE "$OS_LINES" "$OS_W/o3-a.log" || true)" -ne 1 ]] \
+      || ! grep -qF "▸ syntek-author: kept deny $SA_HOWTO_DENY_OLD in .claude/settings.json, because an allow of yours opens how-to ($OS_ALLOW)" "$OS_W/o3-a.log"; then
+    finding "check 59 — $L syntek-author's copy did not say once that it kept deny $SA_HOWTO_DENY_OLD because of the allow"
+  elif grep -qE "$OS_LINES" "$OS_W/o3-a2.log"; then
+    finding "check 59 — $L syntek-author's update spoke of the swap again"
+  fi
+  return 0
 }
 
 # ── Lessons in learning/ with two templates (DESIGN.md D57; checks 51–52) ──────
@@ -2716,6 +2976,54 @@ PY
   cp "$PROJ/learning/CLAUDE.md" "$tmp/h"; printf 'x\n' >> "$PROJ/learning/CLAUDE.md"
   probe "check 52 fires when the learning/ pair is not syntek-author's render" "check 52 — [author-first] after both copies and both updates: learning/CLAUDE.md does not hold"
   cp "$tmp/h" "$PROJ/learning/CLAUDE.md"
+  # 55–60: the guide's six denies with two templates (D62).
+  if $OS_RAN; then
+    local os_r="$SA_HOWTO_DENY_OLD" os_rep="▸ syntek-author: replaced in .claude/settings.json: deny $SA_HOWTO_DENY_OLD by x"
+    cp "$PROJ/.claude/settings.json" "$tmp/h"
+    python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["permissions"]["deny"].append(sys.argv[2]); open(sys.argv[1],"w").write(json.dumps(d, indent=2)+"\n")' "$PROJ/.claude/settings.json" "$os_r"
+    probe "check 55 fires when the old rule stands beside the six" "check 55 — [author-first] after both copies and both updates, settings.json denies $os_r 1 time(s)"
+    cp "$tmp/h" "$PROJ/.claude/settings.json"
+    printf '%s\n' "$os_rep" >> "$OS_W/o2-a.log"
+    probe "check 55 fires when an update swaps a list that already held the six" "check 55 — [author-first, a sibling before D62 second] a copy or an update spoke of the swap"
+    sed -i '$d' "$OS_W/o2-a.log"
+    cp "$OS_W/o1-0.json" "$tmp/h"
+    python3 -c 'import sys; p=sys.argv[1]; t=open(p).read(); open(p,"w").write(t.replace(sys.argv[2], "Edit(/elsewhere/**)"))' "$OS_W/o1-0.json" "$os_r"
+    probe "check 56 fires when the sibling's seed never held the old rule" "check 56 — [a sibling before D62 first] syntek-author's copy: the sibling's settings.json does not deny $os_r, so the swap was never tested"
+    cp "$tmp/h" "$OS_W/o1-0.json"
+    cp "$OS_W/o1-a.log" "$tmp/h"; sed -i '/replaced in /d' "$OS_W/o1-a.log"
+    probe "check 56 fires when syntek-author's copy does not say it made the swap" "check 56 — [a sibling before D62 first] syntek-author's copy did not say once"
+    cp "$tmp/h" "$OS_W/o1-a.log"
+    printf '▸ dummy-media: replaced in .claude/settings.json: deny %s by x\n' "$os_r" >> "$OS_W/o1-b.log"
+    probe "check 57 fires when the sibling's D62 release swaps again" "check 57 — [a sibling before D62 first] the sibling's update to its D62 release spoke of the swap"
+    sed -i '$d' "$OS_W/o1-b.log"
+    OS[o1.dirty]=" M .claude/settings.json"
+    probe "check 58 fires when the rerun of both changes a file" "check 58 — [a sibling before D62 first] the rerun of both updates was no no-op (1 path(s) changed)"
+    OS[o1.dirty]=""
+    printf '%s\n' "$os_rep" >> "$OS_W/o1-a2.log"
+    probe "check 58 fires when the rerun says the swap again" "check 58 — [a sibling before D62 first] the rerun of both updates spoke of the swap again"
+    sed -i '$d' "$OS_W/o1-a2.log"
+    cp "$OS_W/o1/${OS_OWN%% *}" "$tmp/h"; printf 'changed\n' > "$OS_W/o1/${OS_OWN%% *}"
+    probe "check 60 fires when an update changes an owner's file in their own how-to folder" "check 60 — [a sibling before D62 first] a copy or an update changed or removed"
+    cp "$tmp/h" "$OS_W/o1/${OS_OWN%% *}"
+    printf '    %s\n' "${OS_OWN##* }" >> "$OS_W/o1-b2.log"
+    probe "check 60 fires when an update names an owner's file in their own how-to folder" "check 60 — [a sibling before D62 first] a copy or an update names a file of the owner's own how-to folders: ${OS_OWN##* }"
+    sed -i '$d' "$OS_W/o1-b2.log"
+    cp "$OS_W/o3-1.json" "$tmp/h"
+    python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["permissions"]["deny"]+=sys.argv[2].split(); open(sys.argv[1],"w").write(json.dumps(d, indent=2)+"\n")' "$OS_W/o3-1.json" "$SA_HOWTO_DENY"
+    probe "check 59 fires when an allow that opens how-to does not stop the six" "check 59 — [a sibling before D62 first, an allow that opens how-to] after syntek-author's copy, the deny list is"
+    cp "$tmp/h" "$OS_W/o3-1.json"
+    cp "$OS_W/o3-a.log" "$tmp/h"; sed -i '/because an allow of yours opens/d' "$OS_W/o3-a.log"
+    probe "check 59 fires when the copy does not say it kept the old rule" "check 59 — [a sibling before D62 first, an allow that opens how-to] syntek-author's copy did not say once"
+    cp "$tmp/h" "$OS_W/o3-a.log"
+    grep -F 'because an allow of yours opens' "$tmp/h" >> "$OS_W/o3-a2.log"
+    probe "check 59 fires when the update says it again" "check 59 — [a sibling before D62 first, an allow that opens how-to] syntek-author's update spoke of the swap again"
+    sed -i '$d' "$OS_W/o3-a2.log"
+    OS[o3.st]="syntek-author update 1 "
+    probe "check 59 fires when a stage of its case fails" "check 59 — [a sibling before D62 first, an allow that opens how-to] a stage failed (syntek-author update 1)"
+    OS[o3.st]=""
+  else
+    finding "self-test: the fixture ran no D62 flow (checks 55–60)"
+  fi
   st_finish "templates that coexist from templates that collide"
 }
 
@@ -2738,6 +3046,7 @@ if [[ ${#FINDINGS[@]} -eq 0 ]]; then
   $PEER_RAN && log "  ✓ a sibling at this release, both orders: the second takes the first's store, area, slug and kinds and refuses another slug; each MCP server once in every MCP file, the second report silent, an older sibling pin kept and attributed; the rules-web-tools blocks, the resolvers' bytes, roots and paths the same; a store change reported, refused meanwhile, never a deadlock; a pre-data-root sibling gives repo and one warning; a provider difference only warns"
   $CL_RAN && log "  ✓ one set of agent clients and models: the second template takes the first's clients and models in both orders (Gemini CLI's model and the OpenCode address included) and writes no client file the first left out, a sibling's empty list included; a sibling's value this release does not offer is filtered; a changed provider inherits none of the sibling's OpenCode answers; the template's own record comes first; and the update that first asks the clients takes the sibling's"
   $PEER_RAN && $PY_DR && log "  ✓ the manifest role rules with both maps: the sibling map's evidence roles filed and add --force refused on them, a role the maps define differently treated as evidence and reported, a newer or unparseable sibling map refusing only its own folders, a \"repo\": \"skip\" role writing nothing under repo, working output never listed, a map role named after a shared role or a kind refused"
+  $OS_RAN && log "  ✓ the guide's six denies: once each and the old rule gone in both orders; a sibling before D62 first: syntek-author's copy swaps in place and says so once, the sibling's D62 release and a rerun of both say nothing; an allow that opens how-to keeps the old rule, said once; the owner's files in their own how-to folders untouched and named nowhere"
   $HT_RAN && log "  ✓ the user guide: each shared how-to file once with the manifest's bytes in both orders; a sibling's revision kept, attributed and never written over while it stands unchanged, also in a plain clone and on the crossing; make lint and make flags clean with SCOPE=how-to/src and blind to it without; an owner's edit to a shared how-to file restored by one template and left quiet by the other; the guard wired once"
   log "  ✓ lessons in learning/, at the top and in each template's folder, kept byte for byte through both copies and, author first, both updates, and named in no report; the learning/ pair syntek-author's render, and nothing under learning/ in the sibling's record"
   $D48_RAN && log "  ✓ a sibling at the D48 set only, in both orders: syntek-author's report and refresh work beside it, its copy wires the hooks once into the sibling's settings.json, and the sibling's later adoption of the shared set converges (its own refs, no conflict, no hook twice, its MEDIA-* mode file its own)"
