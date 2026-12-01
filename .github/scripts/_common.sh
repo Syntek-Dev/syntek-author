@@ -452,6 +452,7 @@ always             f  how-to/src/TEMPLATE-GUIDE/syntek-author/11-adopting.md
 always             f  how-to/src/TEMPLATE-GUIDE/syntek-author/12-troubleshooting.md
 always             f  how-to/src/TEMPLATE-GUIDE/syntek-author/13-a-guide-to-skills.md
 always             f  how-to/src/TEMPLATE-GUIDE/syntek-author/17-glossary.md
+always             f  how-to/src/TEMPLATE-GUIDE/syntek-author/18-practising-and-feedback.md
 always             f  how-to/docs/syntek-author/updating-the-template.md
 always             f  how-to/docs/syntek-author/enabling-an-agent-client.md
 always             f  how-to/docs/syntek-author/setting-up-the-data-root.md

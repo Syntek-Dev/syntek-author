@@ -33,6 +33,19 @@ The families a theology author learns in, and the house sources each practises a
   book.
 - **Never practise on testimony or first-person material** entrusted to the author.
 
+**Scoring criteria** (`SCORING.md`; score only the family's criteria the lesson practised):
+
+| Family | Family criteria |
+|---|---|
+| Theology and method | Category accuracy: each sentence carries the right claim category · Fair statement: the other view as its holders would put it |
+| Craft | Section shape: the section's anatomy holds · Voice held: one voice across the piece |
+| Evidence | Basis matched: each claim has the basis it needs · Verdict sound: the verdict follows from what the source covers |
+| Publishing | Fit to the brief: the part of the proposal does its job |
+
+- **Reader criterion, every worked piece:** Fairness. Reader question: 'The piece sets out a view
+  the writer may not hold. Would someone who holds that view call it fair to them?' The form names
+  the view; Fair statement is not asked again beside it.
+
 ## Examples
 
 - **Mission (theology and method):** 'Label my own paragraphs by claim category without help,

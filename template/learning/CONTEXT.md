@@ -45,10 +45,19 @@ learning/
   `Template:` line names another template, are governed by that template's teaching skill and
   rules, never this template's. Every topic stays <%AUTHOR_FIRST_NAME%>'s work.
 - **`PROGRESS.md` is the load-bearing file.** It makes a lesson resumable and carries the spaced
-  review schedule: one concept per lesson, recalled unaided, then reviewed after one day, three
-  days and seven days.
+  review schedule: one concept per lesson, recalled unaided, then reviewed on a gap that widens
+  while the scores hold and starts again when they slip.
 - **Invented people, places and organisations only.** A practice piece that names a real person
   or a real client will one day be found and read as real.
+- **This template's topics are scored, by the lesson and, if <%AUTHOR_FIRST_NAME%> wishes, by
+  people.** `teach` scores each criterion of a lesson or review from 0 to 4 with a reason, in
+  `PROGRESS.md`, and the scores set the next review. It can also write a plain-text review form
+  into `LESSONS/` for a trusted reader to score the piece as a person would;
+  <%AUTHOR_FIRST_NAME%> sends it, and only the reader's scores and a summary of their reasons are
+  logged, never the reply itself or who sent it. A score is about the attempt, never the person:
+  nothing is totalled or compared. The scale and the form are in
+  `.claude/skills/teach/SCORING.md` and `.claude/skills/teach/REVIEW-FORM.md`; another template's
+  topics follow that template's own rules.
 - **This folder is cumulative.** Unlike `handoffs/`, it is never pruned: the review schedule
   depends on its history.
 - No folder below this one carries a `CONTEXT.md` or `CLAUDE.md`: this pair is the folder's only
@@ -58,6 +67,8 @@ learning/
 
 - `.claude/skills/teach/SKILL.md` — this template's teaching skill: it runs a lesson, and keeps
   this template's topics, never the folder.
+- `.claude/skills/teach/SCORING.md` · `.claude/skills/teach/REVIEW-FORM.md` — the scoring
+  guide and the trusted reader's form.
 - `.claude/skills/research/SKILL.md` — how a lesson's primary source is established.
 - `standards/` — the house rules each lesson practises against.
 - `.claude/rules/syntek-author/06-global-rules.md` — the locale and the proofreading discipline

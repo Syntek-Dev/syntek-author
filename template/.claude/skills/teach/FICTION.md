@@ -32,6 +32,25 @@ The families a novelist learns in, and the house sources each practises against.
 - **Invented everything.** A lesson never reuses the book's people, places, languages or plot,
   because a practice version that turns out well tempts a shortcut into the real book.
 
+**Scoring criteria** (`SCORING.md`; score only the family's criteria the lesson practised):
+
+| Family | Family criteria |
+|---|---|
+| Craft | Scene turn: goal, conflict and outcome land · Point of view held: no slip into another head |
+| Structure | Causality: every beat has its 'because' or 'therefore' · Setup and payoff: nothing paid off unset, nothing set up and dropped |
+| Research | Detail sourced: real detail cited, each departure deliberate · Respect: a community drawn from its own voices |
+| Publishing | Pitch clarity: the reader knows the book, its stakes and its shelf |
+
+**Reader criteria, every worked piece**, whatever the family. The lesson's score for these is
+only a check (stock choices, vague detail, an aim the piece misses), labelled `check`; the
+reader's score is the one that counts.
+
+| Criterion | What is judged | Reader question |
+|---|---|---|
+| Originality | Fresh choices over the first, stock ones, or a familiar move made knowingly | 'Did anything here feel fresh, or did it feel familiar?' |
+| Specificity | Concrete, sensory detail that belongs to this scene and no other | 'Could you see, hear or feel where you were?' |
+| Reader effect | The piece makes the reader feel or want what it set out to | 'How did it leave you feeling?' |
+
 ## Examples
 
 - **Mission (structure):** 'Plot a chapter where every beat has a cause, before I draft it.'

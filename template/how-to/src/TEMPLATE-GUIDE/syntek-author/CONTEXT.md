@@ -27,6 +27,7 @@ how-to/src/TEMPLATE-GUIDE/syntek-author/
 ├── 07-the-writing-loop.md         ← from a plan to a promoted section
 ├── 08-building-proofs.md          ← turning your text into something to read
 ├── 09-customising.md              ← making the project work your way without breaking updates
+├── 18-practising-and-feedback.md  ← practising in learning/, scores, and feedback from people you trust
 │ ── Living with it ──
 ├── 10-a-second-template.md        ← sharing the project with a companion template
 ├── 11-adopting.md                 ← after the template was added to an existing repository
@@ -59,6 +60,7 @@ how-to/src/TEMPLATE-GUIDE/syntek-author/
 | Finishing an adoption | `how-to/src/TEMPLATE-GUIDE/syntek-author/11-adopting.md` |
 | Stuck | `how-to/src/TEMPLATE-GUIDE/syntek-author/12-troubleshooting.md` |
 | Looking for the skill for a job | `how-to/src/TEMPLATE-GUIDE/syntek-author/13-a-guide-to-skills.md` |
+| Practising a skill, or asking people to score a piece | `how-to/src/TEMPLATE-GUIDE/syntek-author/18-practising-and-feedback.md` |
 
 - **A chapter explains; the rules decide.** Each chapter ends with 'Where the rules live', which
   names the rules, guides and procedures behind what it explains, and 'Next', which names what

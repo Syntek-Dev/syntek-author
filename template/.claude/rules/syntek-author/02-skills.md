@@ -90,7 +90,7 @@ project's `SKILL.md` is the whole skill.
 | `prototype` | A throwaway spike in a `drafts/` folder answering one question about the writing, deleted once answered | moded |
 | `handoff` | Writes a handoff to `handoffs/` and stops; run instead of compacting, and when either session hook fires (`.claude/rules/syntek-author/07-session-boundaries.md`) | moded |
 | `to-questionnaire` | Turns a decision only someone outside the session can answer into a questionnaire in `planning/src/questionnaires/`, records the block, and resolves the decision when the answers return; runs only on the author's word (a grilling pass or a decision map may propose it, never run it unasked), and never sends anything | moded |
-| `teach` | A practice workspace under `learning/`, each new topic in `learning/syntek-author/<topic>/` while another template shares the project; resumes a topic where it stands and never moves one; the project is read-only during a lesson | moded |
+| `teach` | A practice workspace under `learning/`, each new topic in `learning/syntek-author/<topic>/` while another template shares the project; resumes a topic where it stands and never moves one; scores each attempt from 0 to 4 and writes a review form for trusted readers (`SCORING.md`, `REVIEW-FORM.md`), never sending it; the project is read-only during a lesson | moded |
 | `wait-what` | Re-pitches a reply that did not land, in plain language, with the context it assumed | neutral; no mode file |
 
 They compose: `grilling` is the engine `grill-me` and `grill-with-docs` wrap, `wayfinder`

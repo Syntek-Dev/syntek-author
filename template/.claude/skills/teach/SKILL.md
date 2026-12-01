@@ -4,12 +4,14 @@ description: >-
   Open a practice workspace under learning/ where <%AUTHOR_FIRST_NAME%> learns a skill without
   touching the real work: one concept per lesson at the edge of current ability, unaided recall
   before any re-reading, a worked practice piece with invented people and organisations, and a
-  spaced review schedule kept in the topic's PROGRESS.md. Reads the project freely as reference;
-  writes only inside its own topic folders in learning/. Invoke by typing /teach <topic>, or
-  when <%AUTHOR_FIRST_NAME%> says 'teach me', 'I want to get better at', 'help me practise',
-  'quiz me on' or 'pick up where my last lesson left off'. Not for re-explaining one reply that
-  did not land (`wait-what`), not for drafting the real work (`draft-section`), not for resuming
-  the real work (`run-workflow`), and not for a topic another template's teaching skill keeps.
+  spaced review schedule kept in the topic's PROGRESS.md. Scores each attempt from 0 to 4 and
+  writes a review form for trusted readers to score it too. Reads the project freely as
+  reference; writes only inside its own topic folders in learning/. Invoke by typing /teach
+  <topic>, or when <%AUTHOR_FIRST_NAME%> says 'teach me', 'help me practise', 'quiz me on',
+  'score my practice', 'a reader sent the form back' or 'pick up where my last lesson left off'.
+  Not for re-explaining one reply that did not land (`wait-what`), not for drafting the real
+  work (`draft-section`), not for resuming the real work (`run-workflow`), and not for a topic
+  another template's teaching skill keeps.
 ---
 
 # Skill: Teach (<%PROJECT_NAME%>)
@@ -43,7 +45,10 @@ registered, sent or left where it could be mistaken for the real thing.
 Each topic is one folder, created at its first lesson (the layout is drawn in
 `learning/CONTEXT.md`): `MISSION.md` (why this is being learned, the real goal, the family and
 the `Template:` line), `RESOURCES.md` (the primary source and the house standard), `PROGRESS.md`
-(the recall log and each lesson's next-review date) and `LESSONS/` (worked practice).
+(the recall log, each lesson's scores and next-review date) and `LESSONS/` (worked practice, and
+any review form written for a reader). How every attempt is scored, and how a trusted
+reader's scores join the lesson's, is in `SCORING.md` beside this file; the form a reader fills
+in is `REVIEW-FORM.md`.
 
 ## Where a topic lives
 
@@ -94,7 +99,10 @@ holds `.copier-answers.syntek-author.yml`), and never record the answer anywhere
    the real subject up in the project (the standard, the guide, the work that already does it
    well). Pick the **one** next lesson at the edge of the current level: a step that cannot yet be
    done alone but can with support. *Complete when:* the next lesson is named as a single,
-   tightly scoped concept.
+   tightly scoped concept. Two things come first, in this order: a reply from a reader not yet
+   logged, or a gap `PROGRESS.md` flags (`SCORING.md`, 'Trusted readers'); then a review whose
+   date has come, run as a recall question and a short piece on a new case (`SCORING.md`, 'The
+   criteria'), scored and scheduled as step 5 says, before any new lesson.
 3. **Gather the resources.** Put in `RESOURCES.md` the **primary source** (through `research`
    where the subject is factual, legal or historical) and the **house source** the mode names for
    the family: the convention the author will practise in its real format. Cite; never
@@ -106,11 +114,16 @@ holds `.copier-answers.syntek-author.yml`), and never record the answer anywhere
    - **Build to learn:** the author makes a small throwaway piece under `LESSONS/`, in the real
      house format, with **invented people, places and organisations only**.
 
-   *Complete when:* the concept has been recalled unaided and a worked piece sits in `LESSONS/`.
+   - **Score the attempt:** invite a self-score, then score the recall and the piece against
+     `SCORING.md` and the mode file's criteria, each score with its reason. Offer, once, a review
+     form for a trusted reader (`SCORING.md`, 'Trusted readers'); never send it.
+
+   *Complete when:* the concept has been recalled unaided, a worked piece sits in `LESSONS/`, and
+   each criterion the lesson practised has a score and a reason.
 5. **Capture the lesson; schedule the review.** Append to `PROGRESS.md`: what was learned, the
-   recall result, any misconception to re-drill, and the next-review date on a widening curve
-   (one day, three days, seven days, as DD/MM/YYYY). *Complete when:* `PROGRESS.md` holds a dated
-   entry with a next-review date.
+   recall result, the scores table, any misconception to re-drill, and the next-review date the
+   scores set (`SCORING.md`, 'The review schedule'), as DD/MM/YYYY. *Complete when:*
+   `PROGRESS.md` holds a dated entry with its scores and a next-review date.
 6. **Close the session cleanly.** Update `MISSION.md` and `RESOURCES.md` if the goal or sources
    shifted, and leave `PROGRESS.md` naming what is consolidated and what the next session opens
    on. *Complete when:* a fresh session could resume from the files alone, and nothing outside
@@ -127,6 +140,7 @@ holds `.copier-answers.syntek-author.yml`), and never record the answer anywhere
   substance is right; reflect the correct form back naturally, and never comment on how an answer
   was written.
 - **Cite the primary source** in the lesson, so the author can go deeper than the lesson does.
+- **A score is about the attempt, never the person.** No totals, no averages, no comparisons.
 
 A topic can arrive from `wait-what`, through a teaching-detour handoff that already names the
 opening lesson: that lesson is step 2's answer, so start there.
@@ -147,10 +161,15 @@ opening lesson: that lesson is step 2's answer, so start there.
   the authoring loop.
 - **Moving a topic**, into this template's folder or out of it: it is resumed where it was begun.
 - **Guessing whose a topic is** from which template came first.
+- **Sending a review form, or contacting a reader.** Writing the form is this skill's; sending
+  it is the author's.
+- **Showing a reader the lesson's scores**, or moving a lesson score to match a reader's.
 
 ## Cross-references
 
 - `learning/CONTEXT.md` · `learning/CLAUDE.md` — the workspace and its rules.
+- `SCORING.md` · `REVIEW-FORM.md` — beside this file: the scale, the criteria, the schedule the
+  scores set, trusted readers, and the form they fill in.
 - `.claude/skills/grilling/SKILL.md` — the questioning posture step 1 borrows.
 - `.claude/skills/research/SKILL.md` — how a lesson's primary source is established.
 - `.claude/skills/wait-what/SKILL.md` · `.claude/skills/handoff/SKILL.md` — the teaching detour

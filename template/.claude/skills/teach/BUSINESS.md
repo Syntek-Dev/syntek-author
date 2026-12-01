@@ -35,6 +35,17 @@ The families a business writer learns in, and the house sources each practises a
 - **Never practise on a live client matter.** Invent the party; a practice document naming a real
   client will eventually be read as real.
 
+**Scoring criteria** (`SCORING.md`; score only the family's criteria the lesson practised):
+
+| Family | Family criteria |
+|---|---|
+| Document craft | Rule bounded: the rule and its exception both stated and bounded · Plain house voice: defined terms defined once, the brand voice held |
+| Process | Register correct: the row, version and supersession as the register guide sets them |
+| Domain | Source accurate: matches the primary source, its jurisdiction and the date checked noted |
+
+- **Reader criterion, every worked piece:** Actionable. Reader question: 'Could the person this
+  is written for act on it without needing to ask a question first?'
+
 ## Examples
 
 - **Mission (document craft):** 'Write a liability clause I could defend line by line.' First

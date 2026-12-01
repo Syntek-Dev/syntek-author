@@ -13,6 +13,17 @@ Dates are DD/MM/YYYY. The design behind every entry is `DESIGN.md`; entries cite
 
 ## [Unreleased]
 
+### Added
+
+- **`teach` scores every practice attempt, and writes a form for trusted readers to score it as people (D63)**, at the maintainer's approval (30/11/2026). `.claude/skills/teach/SCORING.md` sets a 0 to 4 scale (Not yet, Emerging, Developing, Secure, Mastered), each score with a one-line reason; the core criteria Recall, Application, House format and Transfer; the review schedule the scores set (one, three, seven, then fourteen days while recall and application hold at 3 or above, back to one day at 2 or below); consolidation after two reviews in a row at 3 or above; and how a reader's scores are logged and compared. A review that has come due runs before any new lesson. Nothing is totalled or compared, and spelling, typing and form never move a score.
+- **The trusted reader's form, `.claude/skills/teach/REVIEW-FORM.md` (D63).** `teach` fills it into `LESSONS/<piece>-review-form.txt`, plain text in plain words, after checking the piece holds only invented people, places and organisations; it never shows the lesson's scores and is never sent by the skill. A reader's reply is never saved (rules 06 Section 10): only its scores and a one-line summary of each reason are logged in `PROGRESS.md`, under a role label, never a name; a gap of 2 or more is flagged for the next session, and reader scores never move the schedule.
+- **Family and reader criteria in each `teach` mode file (D63).** Fiction adds Originality, Specificity and Reader effect to every worked piece, reader-led, the lesson's own score labelled `check`; theology adds Fairness, business Actionable; each family adds one or two criteria of its own.
+- **Chapter `how-to/src/TEMPLATE-GUIDE/syntek-author/18-practising-and-feedback.md` (D56, D63)**, in every variant, with its rows in the chapter index, `SA_PATHS` and `README.md`.
+
+### Changed
+
+- **`teach` steps 2, 4 and 5**, the `learning/` pair, rules 02's `teach` row and chapter 13's `teach` row describe the scores and the form. `learning/` stays pair-only (Section 3.3). No migration: nothing moves (D44), and existing `PROGRESS.md` entries keep their form. No family-shared file changes.
+
 ## [0.13.0] - 29/11/2026
 
 ### Added
