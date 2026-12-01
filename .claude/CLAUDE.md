@@ -1,6 +1,6 @@
 # CLAUDE.md — syntek-author (template development)
 
-**Last Updated**: 29/11/2026 **Version**: 0.13.0 **Maintained By**: Syntek Studio
+**Last Updated**: 01/12/2026 **Version**: 0.14.0 **Maintained By**: Syntek Studio
 **Language**: British English (en_GB) **Timezone**: Europe/London
 
 @../CONTEXT.md
